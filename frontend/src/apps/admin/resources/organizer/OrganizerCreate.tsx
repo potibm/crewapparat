@@ -35,12 +35,12 @@ const OrganizerCreate = () => {
   const pronounInputRef = useRef<HTMLInputElement>(null);
   const languageInputRef = useRef<HTMLInputElement>(null);
 
-  const pronounChoices = Array.from(new Set(config.pronoun_options ?? [])).map(
-    (value) => ({ id: value, name: value }),
-  );
+  const pronounChoices = Array.from(
+    new Set(config.form.pronoun_options ?? []),
+  ).map((value) => ({ id: value, name: value }));
 
   const languageChoices = Array.from(
-    new Set(config.language_options ?? []),
+    new Set(config.form.language_options ?? []),
   ).map((value) => ({ id: value, name: value }));
 
   return (

@@ -18,12 +18,6 @@ Secrets (SMTP credentials, OIDC client secret, …) belong in
 
 ## Sections
 
-### Top-level
-
-| Field | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `tshirt_deadline` | string (ISO 8601) | no | – | After this timestamp T-shirt size/additional paid shirt can no longer be changed. |
-
 ### `app`
 
 Core server settings, database paths, and basic network policies.
@@ -42,9 +36,6 @@ Core server settings, database paths, and basic network policies.
 | `environment_message` | string | no | – | Banner message for non-production environments. |
 | `redis_url` | string (URL) | no | – | Redis URL for caching/sessions. |
 | `otel_endpoint` | string | no | – | OpenTelemetry collector endpoint. |
-| `pronoun_options` | list of strings | no | – | Available pronoun options for organizers. |
-| `language_options` | list of strings | no | – | Available language options. |
-| `tshirt_size_options` | list of strings | no | – | Available T-shirt sizes. |
 | `port` | int | yes | `3401` | HTTP listen port (1–65535). |
 
 ### `auth`
@@ -97,14 +88,29 @@ Frontend date/time formatting.
 | `date.locale` | string | yes | Locale, e.g. `en-GB`. |
 | `date.options` | map | no | `Intl.DateTimeFormat` options. |
 
-### `shift`
+### `event`
 
-Shift grid for participation planning.
+Time- and event-related settings.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `start` | string (ISO 8601) | no | Timestamp of block 0. |
-| `block_count` | int | no | Total number of half-hour blocks. |
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `shift.start` | string (ISO 8601) | no | – | Timestamp of shift block 0. |
+| `shift.block_count` | int | no | `90` | Total number of half-hour blocks. |
+| `tshirt_deadline` | string (ISO 8601) | no | – | After this timestamp T-shirt size/additional paid shirt can no longer be changed. |
+| `timetable.enabled` | bool | no | `false` | Consume timetable events from Redis streams. |
+| `timetable.stream_name` | string | no | `party:timetable:events` | Redis stream to consume. |
+| `timetable.consumer_group` | string | no | `crewapparat_timetable` | Redis consumer group. |
+| `timetable.consumer_name` | string | no | `instance_1` | Redis consumer name. |
+
+### `form`
+
+Selectable options used by the organizer and participation forms.
+
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `pronoun_options` | list of strings | no | `she/her`, `he/him`, `they/them` | Available pronoun options. |
+| `language_options` | list of strings | no | `de`, `en`, `fr`, `hu`, `no`, `nl`, `ru`, `pl` | Available language options. |
+| `tshirt_size_options` | list of strings | no | `XXS`…`3XL` | Available T-shirt sizes. |
 
 ## Example
 

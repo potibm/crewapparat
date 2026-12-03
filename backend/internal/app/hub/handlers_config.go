@@ -7,6 +7,13 @@ import (
 	"github.com/potibm/crewapparat/internal/app/config"
 )
 
+// EventConfigPublic is the public subset of the event configuration. It omits
+// internal settings such as the timetable consumer details.
+type EventConfigPublic struct {
+	Shift          config.ShiftConfig `json:"shift"`
+	TShirtDeadline string             `json:"tshirt_deadline"`
+}
+
 type AppConfigPublic struct {
 	Version            string                         `json:"version"`
 	Environment        string                         `json:"environment"`
@@ -15,11 +22,8 @@ type AppConfigPublic struct {
 	DateOptions        config.DateFormatOptionsConfig `json:"date_options"`
 	Sentry             config.SentryConfig            `json:"sentry"`
 	Auth               *config.AuthConfig             `json:"auth,omitempty"`
-	PronounOptions     []string                       `json:"pronoun_options"`
-	LanguageOptions    []string                       `json:"language_options"`
-	TShirtSizeOptions  []string                       `json:"tshirt_size_options"`
-	TShirtDeadline     string                         `json:"tshirt_deadline"`
-	Shift              config.ShiftConfig             `json:"shift"`
+	Form               config.FormConfig              `json:"form"`
+	Event              EventConfigPublic              `json:"event"`
 }
 
 func (s *Server) handleGetPublicConfig(c *gin.Context) {
@@ -37,10 +41,10 @@ func mapToPublicConfig(cfg *config.Config) AppConfigPublic {
 		DateLocale:         cfg.Format.Date.Locale,
 		DateOptions:        cfg.Format.Date.Options,
 		Auth:               cfg.Auth,
-		PronounOptions:     cfg.App.PronounOptions,
-		LanguageOptions:    cfg.App.LanguageOptions,
-		TShirtSizeOptions:  cfg.App.TShirtSizeOptions,
-		TShirtDeadline:     cfg.TShirtDeadline,
-		Shift:              cfg.Shift,
+		Form:               cfg.Form,
+		Event: EventConfigPublic{
+			Shift:          cfg.Event.Shift,
+			TShirtDeadline: cfg.Event.TShirtDeadline,
+		},
 	}
 }

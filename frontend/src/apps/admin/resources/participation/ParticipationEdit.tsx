@@ -10,7 +10,7 @@ import { useAppConfig } from "@core/config/useConfig";
 
 const ParticipationEdit = () => {
   const config = useAppConfig();
-  const deadline = config.tshirt_deadline;
+  const deadline = config.event.tshirt_deadline;
   const [pastDeadline] = useState(
     () =>
       !!deadline &&

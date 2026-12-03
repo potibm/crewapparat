@@ -68,6 +68,14 @@ const validConfig = {
     replay_error_sample_rate: 1,
   },
   date_locale: "en-US",
+  form: {
+    pronoun_options: ["she/her", "he/him", "they/them"],
+    language_options: ["de", "en"],
+    tshirt_size_options: ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"],
+  },
+  event: {
+    shift: { start: "", block_count: 0 },
+  },
 };
 
 describe("bootstrapApp", () => {
