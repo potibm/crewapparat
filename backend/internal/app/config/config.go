@@ -51,25 +51,21 @@ func InitViper() {
 	viper.SetDefault("mailer.from", "crewapparat@example.com")
 	viper.SetDefault("mailer.subject_prefix", "[Crewapparat]")
 	viper.SetDefault("mailer.admin_recipients", []string{})
-	viper.SetDefault("app.pronoun_options", []string{"she/her", "he/him", "they/them"})
-	viper.SetDefault("app.language_options", []string{"de", "en", "fr", "hu", "no", "nl", "ru", "pl"})
-	viper.SetDefault("app.tshirt_size_options", []string{"XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"})
+
+	viper.SetDefault("form.pronoun_options", []string{"she/her", "he/him", "they/them"})
+	viper.SetDefault("form.language_options", []string{"de", "en", "fr", "hu", "no", "nl", "ru", "pl"})
+	viper.SetDefault("form.tshirt_size_options", []string{"XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"})
 
 	viper.SetDefault("format.date.locale", "da-DK")
 	viper.SetDefault("format.date.options", DefaultDateOptions)
 
-	viper.SetDefault("shift.start", DefaultShiftStart)
-	viper.SetDefault("shift.block_count", DefaultShiftBlockCount)
+	viper.SetDefault("event.shift.start", DefaultShiftStart)
+	viper.SetDefault("event.shift.block_count", DefaultShiftBlockCount)
 
-	viper.SetDefault("timetable.enabled", false)
-	viper.SetDefault("timetable.stream_name", "party:timetable:events")
-	viper.SetDefault("timetable.consumer_group", "crewapparat_timetable")
-	viper.SetDefault("timetable.consumer_name", "instance_1")
-
-	viper.SetDefault("timetable.enabled", false)
-	viper.SetDefault("timetable.stream_name", "party:timetable:events")
-	viper.SetDefault("timetable.consumer_group", "crewapparat_timetable")
-	viper.SetDefault("timetable.consumer_name", "instance_1")
+	viper.SetDefault("event.timetable.enabled", false)
+	viper.SetDefault("event.timetable.stream_name", "party:timetable:events")
+	viper.SetDefault("event.timetable.consumer_group", "crewapparat_timetable")
+	viper.SetDefault("event.timetable.consumer_name", "instance_1")
 
 	viper.SetDefault("sentry.dsn", "")
 	viper.SetDefault("sentry.trace_sample_rate", DefaultTraceSampleRate)

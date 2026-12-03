@@ -8,6 +8,28 @@ const SentrySchema = z.object({
   replay_error_sample_rate: z.number().min(0).max(1).default(1),
 });
 
+const FormSchema = z.object({
+  pronoun_options: z
+    .array(z.string())
+    .default(["she/her", "he/him", "they/them"]),
+  language_options: z
+    .array(z.string())
+    .default(["de", "en", "fr", "hu", "no", "nl", "ru", "pl"]),
+  tshirt_size_options: z
+    .array(z.string())
+    .default(["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"]),
+});
+
+const EventSchema = z.object({
+  shift: z
+    .object({
+      start: z.string().default(""),
+      block_count: z.number().int().nonnegative().default(0),
+    })
+    .default({ start: "", block_count: 0 }),
+  tshirt_deadline: z.string().optional(),
+});
+
 export const AppConfigSchema = z.object({
   version: z.string(),
   environment: z.string(),
@@ -19,22 +41,8 @@ export const AppConfigSchema = z.object({
     hour: "2-digit",
     minute: "2-digit",
   }),
-  pronoun_options: z
-    .array(z.string())
-    .default(["she/her", "he/him", "they/them"]),
-  language_options: z
-    .array(z.string())
-    .default(["de", "en", "fr", "hu", "no", "nl", "ru", "pl"]),
-  tshirt_size_options: z
-    .array(z.string())
-    .default(["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"]),
-  tshirt_deadline: z.string().optional(),
-  shift: z
-    .object({
-      start: z.string().default(""),
-      block_count: z.number().int().nonnegative().default(0),
-    })
-    .default({ start: "", block_count: 0 }),
+  form: FormSchema,
+  event: EventSchema,
   auth: z
     .object({
       type: z.enum(["oidc"]),

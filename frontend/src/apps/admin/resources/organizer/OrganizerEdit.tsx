@@ -59,7 +59,7 @@ const OrganizerEditForm = () => {
 
   const pronounChoices = Array.from(
     new Set([
-      ...(config.pronoun_options ?? []),
+      ...(config.form.pronoun_options ?? []),
       ...extraPronouns,
       ...(record?.pronouns ? [record.pronouns] : []),
     ]),
@@ -67,7 +67,7 @@ const OrganizerEditForm = () => {
 
   const languageChoices = Array.from(
     new Set([
-      ...(config.language_options ?? []),
+      ...(config.form.language_options ?? []),
       ...extraLanguages,
       ...(record?.languages ?? []),
     ]),

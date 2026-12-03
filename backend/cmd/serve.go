@@ -171,11 +171,11 @@ func NewServeCmd() *cobra.Command {
 				admin.GET("/demozoo-sceners/:id", server.GetDemozooScener)
 			}
 
-			if Cfg.Timetable.Enabled && Cfg.App.RedisURL != "" {
+			if Cfg.Event.Timetable.Enabled && Cfg.App.RedisURL != "" {
 				go func() {
 					if err := timetableconsumer.Run(
 						ctx,
-						Cfg.Timetable,
+						Cfg.Event.Timetable,
 						string(Cfg.App.RedisURL),
 						dbStore.NewTimetableRepository(),
 						logger,

@@ -28,10 +28,15 @@ type AppConfig struct {
 
 	OtelEndpoint string `mapstructure:"otel_endpoint" validate:"omitempty"`
 
+	Port int `mapstructure:"port" validate:"required,gt=0,lte=65535"`
+}
+
+// FormConfig holds the selectable options used by the organizer and
+// participation forms.
+type FormConfig struct {
 	PronounOptions    []string `json:"pronoun_options"     mapstructure:"pronoun_options"`
 	LanguageOptions   []string `json:"language_options"    mapstructure:"language_options"`
 	TShirtSizeOptions []string `json:"tshirt_size_options" mapstructure:"tshirt_size_options"`
-	Port              int      `mapstructure:"port"        validate:"required,gt=0,lte=65535"`
 }
 
 type CorsAllowOriginsConfig []string
@@ -76,14 +81,20 @@ type MailerConfig struct {
 }
 
 type Config struct {
-	App            AppConfig       `mapstructure:"app"`
-	Sentry         SentryConfig    `mapstructure:"sentry"`
-	Format         FormatConfig    `mapstructure:"format"`
-	Shift          ShiftConfig     `mapstructure:"shift"`
-	TShirtDeadline string          `mapstructure:"tshirt_deadline" validate:"omitempty,datetime=2006-01-02T15:04:05Z07:00"`
-	Timetable      TimetableConfig `mapstructure:"timetable"`
-	Auth           *AuthConfig     `mapstructure:"auth"            validate:"omitempty"`
-	Mailer         *MailerConfig   `mapstructure:"mailer"          validate:"omitempty"`
+	App    AppConfig     `mapstructure:"app"`
+	Sentry SentryConfig  `mapstructure:"sentry"`
+	Format FormatConfig  `mapstructure:"format"`
+	Event  EventConfig   `mapstructure:"event"`
+	Form   FormConfig    `mapstructure:"form"`
+	Auth   *AuthConfig   `mapstructure:"auth"   validate:"omitempty"`
+	Mailer *MailerConfig `mapstructure:"mailer" validate:"omitempty"`
+}
+
+// EventConfig groups the time- and event-related settings.
+type EventConfig struct {
+	Shift          ShiftConfig     `json:"shift"           mapstructure:"shift"`
+	TShirtDeadline string          `json:"tshirt_deadline" mapstructure:"tshirt_deadline" validate:"omitempty,datetime=2006-01-02T15:04:05Z07:00"`
+	Timetable      TimetableConfig `json:"timetable"       mapstructure:"timetable"`
 }
 
 type TimetableConfig struct {

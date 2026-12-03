@@ -23,8 +23,8 @@ const ShiftPlanShowContent = () => {
   const record = useRecordContext<ShiftPlanRecord>();
   const config = useAppConfig();
   const { data: identity } = useGetIdentity();
-  const start = config.shift?.start ?? "";
-  const blockCount = config.shift?.block_count ?? 0;
+  const start = config.event.shift?.start ?? "";
+  const blockCount = config.event.shift?.block_count ?? 0;
 
   const { data: organizers } = useGetList(
     "organizers",

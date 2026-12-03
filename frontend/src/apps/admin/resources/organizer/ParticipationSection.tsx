@@ -51,7 +51,7 @@ export const ParticipationSection = ({
   const dataProvider = useDataProvider();
   const notify = useNotify();
   const config = useAppConfig();
-  const tshirtDeadline = config.tshirt_deadline;
+  const tshirtDeadline = config.event.tshirt_deadline;
   const [tshirtPastDeadline] = useState(
     () =>
       !!tshirtDeadline &&
@@ -100,7 +100,7 @@ export const ParticipationSection = ({
 
   const tshirtSizeChoices = Array.from(
     new Set([
-      ...(config.tshirt_size_options ?? []),
+      ...(config.form.tshirt_size_options ?? []),
       ...(partTShirt ? [partTShirt] : []),
     ]),
   ).map((value) => ({ id: value, name: value }));
@@ -118,7 +118,7 @@ export const ParticipationSection = ({
   const showShifts = shiftTeamIds.size > 0;
 
   const effectiveShiftStart =
-    config.shift.start ||
+    config.event.shift.start ||
     (() => {
       const now = new Date();
       const day = now.getDay();
@@ -134,9 +134,10 @@ export const ParticipationSection = ({
 
   const shiftStartDate = parseShiftStart(effectiveShiftStart);
   const shiftEndDate =
-    shiftStartDate && config.shift.block_count > 0
+    shiftStartDate && config.event.shift.block_count > 0
       ? new Date(
-          shiftStartDate.getTime() + config.shift.block_count * 30 * 60 * 1000,
+          shiftStartDate.getTime() +
+            config.event.shift.block_count * 30 * 60 * 1000,
         )
       : null;
 
@@ -149,7 +150,10 @@ export const ParticipationSection = ({
         end: shiftEndDate ? shiftEndDate.toISOString() : "",
       },
     },
-    { enabled: showShifts && !!shiftStartDate && config.shift.block_count > 0 },
+    {
+      enabled:
+        showShifts && !!shiftStartDate && config.event.shift.block_count > 0,
+    },
   );
 
   const timetableEvents = (
@@ -353,10 +357,10 @@ export const ParticipationSection = ({
                 <>
                   <Divider />
                   <Typography variant="h6">Shift planning</Typography>
-                  {effectiveShiftStart && config.shift.block_count > 0 ? (
+                  {effectiveShiftStart && config.event.shift.block_count > 0 ? (
                     <ShiftSchedule
                       start={effectiveShiftStart}
-                      blockCount={config.shift.block_count}
+                      blockCount={config.event.shift.block_count}
                       preferred={shiftPreferredTimes}
                       unavailable={shiftUnavailableTimes}
                       onChange={(preferred, unavailable) => {
