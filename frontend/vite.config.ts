@@ -51,7 +51,7 @@ export default defineConfig({
     pool: "threads",
     server: {
       deps: {
-        inline: [/@uiw\/react-markdown-preview/],
+        inline: [/@uiw\//],
       },
     },
     include: ["src/**/*.{test,spec}.{ts,mts,cts,jsx,tsx}"],
