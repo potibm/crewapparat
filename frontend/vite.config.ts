@@ -49,6 +49,11 @@ export default defineConfig({
     setupFiles: "./tests/setup.ts",
     teardownTimeout: 1000,
     pool: "threads",
+    server: {
+      deps: {
+        inline: [/@uiw\/react-markdown-preview/],
+      },
+    },
     include: ["src/**/*.{test,spec}.{ts,mts,cts,jsx,tsx}"],
     coverage: {
       provider: "v8",
