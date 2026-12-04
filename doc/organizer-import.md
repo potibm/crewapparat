@@ -1,7 +1,16 @@
 # Organizer CSV import
 
 Admins can bulk-create organizers from a CSV file via **Organizers → Import** in the admin panel
-(`POST /api/admin/organizers/import`, multipart field `file`).
+(`POST /api/admin/organizers/import`, multipart field `file`) or on the command line:
+
+```bash
+crewapparat organizer import crew.csv --dry-run   # validate and show what would happen
+crewapparat organizer import crew.csv             # import
+crewapparat organizer import - < crew.csv         # read from stdin
+```
+
+The command prints one line per row (or the list of problems) and exits non-zero if the file was
+rejected or a row could not be saved. Both ways share the same code (`internal/app/organizerimport`).
 
 ## Columns
 
@@ -30,5 +39,6 @@ ignored. The dialog offers a template with all columns.
 - **All or nothing on validation**: if any row is invalid, nothing is imported and every problem is
   reported with line and column (HTTP 422).
 - **Idempotent**: rows whose email already exists are skipped, so the same file can be uploaded again.
-- **Dry run**: `dry_run=true` (the dialog's _Check file_) reports what would happen without writing.
+- **Dry run**: `dry_run=true` (the dialog's _Check file_, the CLI's `--dry-run`) reports what would
+  happen without writing.
 - Imported organizers have no `oidc_sub` yet; it is linked on their first login by email address.

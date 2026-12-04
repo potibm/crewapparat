@@ -1,4 +1,6 @@
-package hub
+// Package organizerimport creates organizers from a CSV file. It is shared by
+// the admin API endpoint and the `organizer import` CLI command.
+package organizerimport
 
 import (
 	"bufio"
@@ -31,12 +33,12 @@ const (
 	importColFirstYearAsOrganizer = "first_year_as_organizer"
 )
 
-// organizerImportRequiredColumns must be present in the header and filled in
+// RequiredColumns must be present in the header and filled in
 // every row.
-var organizerImportRequiredColumns = []string{importColHandle, importColEmail}
+var RequiredColumns = []string{importColHandle, importColEmail}
 
-// organizerImportOptionalColumns may be present; empty cells are fine.
-var organizerImportOptionalColumns = []string{
+// OptionalColumns may be present; empty cells are fine.
+var OptionalColumns = []string{
 	importColRealname,
 	importColPhone,
 	importColSlackHandle,
@@ -48,28 +50,28 @@ var organizerImportOptionalColumns = []string{
 	importColFirstYearAsOrganizer,
 }
 
-// errEmptyImportFile is returned when the upload contains no header row.
-var errEmptyImportFile = errors.New("the file is empty")
+// ErrEmptyFile is returned when the upload contains no header row.
+var ErrEmptyFile = errors.New("the file is empty")
 
-// organizerImportIssue describes a problem with one cell, one row or the
+// Issue describes a problem with one cell, one row or the
 // whole file (Line 0).
-type organizerImportIssue struct {
+type Issue struct {
 	Line    int    `json:"line"`
 	Column  string `json:"column,omitempty"`
 	Message string `json:"message"`
 }
 
-// organizerImportRow is a parsed and validated data row.
-type organizerImportRow struct {
+// Row is a parsed and validated data row.
+type Row struct {
 	Line      int
 	Organizer domain.Organizer
 }
 
-// parseOrganizerCSV reads and validates an organizer CSV. It returns every
+// Parse reads and validates an organizer CSV. It returns every
 // valid row together with all issues found, so the caller can report the
 // complete list in one go. A non-nil error means the file could not be read
 // as CSV at all.
-func parseOrganizerCSV(r io.Reader) ([]organizerImportRow, []organizerImportIssue, error) {
+func Parse(r io.Reader) ([]Row, []Issue, error) {
 	data, err := io.ReadAll(r)
 	if err != nil {
 		return nil, nil, fmt.Errorf("read file: %w", err)
@@ -80,7 +82,7 @@ func parseOrganizerCSV(r io.Reader) ([]organizerImportRow, []organizerImportIssu
 	data = bytes.TrimPrefix(data, []byte("\xef\xbb\xbf"))
 
 	if len(bytes.TrimSpace(data)) == 0 {
-		return nil, nil, errEmptyImportFile
+		return nil, nil, ErrEmptyFile
 	}
 
 	reader := csv.NewReader(bytes.NewReader(data))
@@ -98,7 +100,7 @@ func parseOrganizerCSV(r io.Reader) ([]organizerImportRow, []organizerImportIssu
 		return nil, issues, nil
 	}
 
-	var rows []organizerImportRow
+	var rows []Row
 
 	seenEmails := map[string]int{}
 
@@ -127,11 +129,11 @@ func parseOrganizerCSV(r io.Reader) ([]organizerImportRow, []organizerImportIssu
 			continue
 		}
 
-		rows = append(rows, organizerImportRow{Line: line, Organizer: organizer})
+		rows = append(rows, Row{Line: line, Organizer: organizer})
 	}
 
 	if len(rows) == 0 && len(issues) == 0 {
-		issues = append(issues, organizerImportIssue{Message: "the file contains no data rows"})
+		issues = append(issues, Issue{Message: "the file contains no data rows"})
 	}
 
 	return rows, issues, nil
@@ -139,7 +141,7 @@ func parseOrganizerCSV(r io.Reader) ([]organizerImportRow, []organizerImportIssu
 
 // checkDuplicateImportEmail remembers the email of a row and reports it when
 // an earlier row of the same file already used it.
-func checkDuplicateImportEmail(seen map[string]int, email string, line int) []organizerImportIssue {
+func checkDuplicateImportEmail(seen map[string]int, email string, line int) []Issue {
 	if email == "" {
 		return nil
 	}
@@ -147,7 +149,7 @@ func checkDuplicateImportEmail(seen map[string]int, email string, line int) []or
 	key := strings.ToLower(email)
 
 	if first, dup := seen[key]; dup {
-		return []organizerImportIssue{{
+		return []Issue{{
 			Line:    line,
 			Column:  importColEmail,
 			Message: fmt.Sprintf("duplicate email, already used in line %d", first),
@@ -179,10 +181,10 @@ func detectCSVDelimiter(data []byte) rune {
 
 // mapOrganizerImportHeader maps column names to their index and reports
 // unknown, duplicate and missing required columns.
-func mapOrganizerImportHeader(header []string) (map[string]int, []organizerImportIssue) {
+func mapOrganizerImportHeader(header []string) (map[string]int, []Issue) {
 	columns := map[string]int{}
 
-	var issues []organizerImportIssue
+	var issues []Issue
 
 	for i, raw := range header {
 		name := strings.ToLower(strings.TrimSpace(raw))
@@ -190,9 +192,9 @@ func mapOrganizerImportHeader(header []string) (map[string]int, []organizerImpor
 			continue
 		}
 
-		if !slices.Contains(organizerImportRequiredColumns, name) &&
-			!slices.Contains(organizerImportOptionalColumns, name) {
-			issues = append(issues, organizerImportIssue{
+		if !slices.Contains(RequiredColumns, name) &&
+			!slices.Contains(OptionalColumns, name) {
+			issues = append(issues, Issue{
 				Line:    1,
 				Column:  name,
 				Message: "unknown column",
@@ -202,7 +204,7 @@ func mapOrganizerImportHeader(header []string) (map[string]int, []organizerImpor
 		}
 
 		if _, dup := columns[name]; dup {
-			issues = append(issues, organizerImportIssue{Line: 1, Column: name, Message: "duplicate column"})
+			issues = append(issues, Issue{Line: 1, Column: name, Message: "duplicate column"})
 
 			continue
 		}
@@ -210,9 +212,9 @@ func mapOrganizerImportHeader(header []string) (map[string]int, []organizerImpor
 		columns[name] = i
 	}
 
-	for _, required := range organizerImportRequiredColumns {
+	for _, required := range RequiredColumns {
 		if _, ok := columns[required]; !ok {
-			issues = append(issues, organizerImportIssue{
+			issues = append(issues, Issue{
 				Line:    1,
 				Column:  required,
 				Message: "required column is missing",
@@ -239,7 +241,7 @@ func organizerFromImportRecord(
 	record []string,
 	columns map[string]int,
 	line int,
-) (domain.Organizer, []organizerImportIssue) {
+) (domain.Organizer, []Issue) {
 	get := func(column string) string {
 		idx, ok := columns[column]
 		if !ok || idx >= len(record) {
@@ -249,10 +251,10 @@ func organizerFromImportRecord(
 		return strings.TrimSpace(record[idx])
 	}
 
-	var issues []organizerImportIssue
+	var issues []Issue
 
 	addIssue := func(column, message string) {
-		issues = append(issues, organizerImportIssue{Line: line, Column: column, Message: message})
+		issues = append(issues, Issue{Line: line, Column: column, Message: message})
 	}
 
 	organizer := domain.Organizer{
@@ -278,11 +280,11 @@ func organizerFromImportRecord(
 		addIssue(importColEmail, "is not a valid email address")
 	}
 
-	if err := validateOrganizerProfileURLs(organizer.SlackProfileURL, ""); err != nil {
+	if err := domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, ""); err != nil {
 		addIssue(importColSlackProfileURL, err.Error())
 	}
 
-	if err := validateOrganizerProfileURLs("", organizer.MediaWikiProfileURL); err != nil {
+	if err := domain.ValidateOrganizerProfileURLs("", organizer.MediaWikiProfileURL); err != nil {
 		addIssue(importColMediaWikiProfileURL, err.Error())
 	}
 
@@ -297,13 +299,13 @@ func organizerFromImportRecord(
 }
 
 // applyImportNumbers parses the numeric optional columns into the organizer.
-func applyImportNumbers(organizer *domain.Organizer, demozooID, firstYear string, line int) []organizerImportIssue {
-	var issues []organizerImportIssue
+func applyImportNumbers(organizer *domain.Organizer, demozooID, firstYear string, line int) []Issue {
+	var issues []Issue
 
 	if demozooID != "" {
 		n, err := strconv.ParseUint(demozooID, 10, 64)
 		if err != nil || n == 0 {
-			issues = append(issues, organizerImportIssue{
+			issues = append(issues, Issue{
 				Line: line, Column: importColDemozooID, Message: "must be a positive number",
 			})
 		} else {
@@ -318,13 +320,13 @@ func applyImportNumbers(organizer *domain.Organizer, demozooID, firstYear string
 
 	year, err := strconv.Atoi(firstYear)
 	if err != nil {
-		return append(issues, organizerImportIssue{
+		return append(issues, Issue{
 			Line: line, Column: importColFirstYearAsOrganizer, Message: "must be a year",
 		})
 	}
 
-	if err := validateFirstYearAsOrganizer(&year); err != nil {
-		return append(issues, organizerImportIssue{
+	if err := domain.ValidateFirstYearAsOrganizer(&year); err != nil {
+		return append(issues, Issue{
 			Line: line, Column: importColFirstYearAsOrganizer, Message: err.Error(),
 		})
 	}

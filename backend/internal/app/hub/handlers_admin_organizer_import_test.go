@@ -12,6 +12,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/potibm/crewapparat/internal/app/config"
 	"github.com/potibm/crewapparat/internal/app/domain"
+	"github.com/potibm/crewapparat/internal/app/organizerimport"
 	"github.com/potibm/crewapparat/internal/app/repository"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -65,10 +66,10 @@ func postImport(t *testing.T, r *gin.Engine, csvData string, dryRun bool) *httpt
 	return w
 }
 
-func decodeImportResult(t *testing.T, w *httptest.ResponseRecorder) organizerImportResult {
+func decodeImportResult(t *testing.T, w *httptest.ResponseRecorder) organizerimport.Result {
 	t.Helper()
 
-	var result organizerImportResult
+	var result organizerimport.Result
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &result))
 
 	return result
@@ -125,8 +126,8 @@ func TestImportOrganizers_DryRunWritesNothing(t *testing.T) {
 	result := decodeImportResult(t, w)
 	assert.True(t, result.DryRun)
 	require.Len(t, result.Rows, 2)
-	assert.Equal(t, importStatusSkipped, result.Rows[0].Status)
-	assert.Equal(t, importStatusCreate, result.Rows[1].Status)
+	assert.Equal(t, organizerimport.StatusSkipped, result.Rows[0].Status)
+	assert.Equal(t, organizerimport.StatusCreate, result.Rows[1].Status)
 	assert.Equal(t, 1, countOrganizers(t, env))
 }
 

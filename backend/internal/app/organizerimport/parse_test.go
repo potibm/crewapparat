@@ -1,4 +1,4 @@
-package hub
+package organizerimport
 
 import (
 	"strings"
@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestParseOrganizerCSV_RequiredAndOptionalColumns(t *testing.T) {
+func TestParse_RequiredAndOptionalColumns(t *testing.T) {
 	csvData := "handle,email,realname,languages,demozoo_id,first_year_as_organizer,pronouns\n" +
 		"Ada,ada@example.com,Ada Lovelace,de|EN,1234,2015,she/her\n" +
 		"Bob,bob@example.com,,,,,\n"
 
-	rows, issues, err := parseOrganizerCSV(strings.NewReader(csvData))
+	rows, issues, err := Parse(strings.NewReader(csvData))
 	require.NoError(t, err)
 	require.Empty(t, issues)
 	require.Len(t, rows, 2)
@@ -36,29 +36,29 @@ func TestParseOrganizerCSV_RequiredAndOptionalColumns(t *testing.T) {
 	assert.Equal(t, []string{}, bob.Languages)
 }
 
-func TestParseOrganizerCSV_SemicolonBOMAndHeaderCase(t *testing.T) {
+func TestParse_SemicolonBOMAndHeaderCase(t *testing.T) {
 	csvData := "\xef\xbb\xbfHandle; E-Mail ;Email\n"
-	_, issues, err := parseOrganizerCSV(strings.NewReader(csvData))
+	_, issues, err := Parse(strings.NewReader(csvData))
 	require.NoError(t, err)
 	require.Len(t, issues, 1)
 	assert.Equal(t, "e-mail", issues[0].Column)
 
 	csvData = "\xef\xbb\xbfHandle; EMAIL ;Realname\nAda;ada@example.com;Ada Lovelace\n\n"
-	rows, issues, err := parseOrganizerCSV(strings.NewReader(csvData))
+	rows, issues, err := Parse(strings.NewReader(csvData))
 	require.NoError(t, err)
 	require.Empty(t, issues)
 	require.Len(t, rows, 1)
 	assert.Equal(t, "Ada Lovelace", rows[0].Organizer.Realname)
 }
 
-func TestParseOrganizerCSV_MissingRequiredColumn(t *testing.T) {
-	_, issues, err := parseOrganizerCSV(strings.NewReader("handle,realname\nAda,Ada Lovelace\n"))
+func TestParse_MissingRequiredColumn(t *testing.T) {
+	_, issues, err := Parse(strings.NewReader("handle,realname\nAda,Ada Lovelace\n"))
 	require.NoError(t, err)
 	require.Len(t, issues, 1)
-	assert.Equal(t, organizerImportIssue{Line: 1, Column: "email", Message: "required column is missing"}, issues[0])
+	assert.Equal(t, Issue{Line: 1, Column: "email", Message: "required column is missing"}, issues[0])
 }
 
-func TestParseOrganizerCSV_ReportsAllRowIssues(t *testing.T) {
+func TestParse_ReportsAllRowIssues(t *testing.T) {
 	csvData := "handle,email,slack_profile_url,first_year_as_organizer,demozoo_id\n" +
 		",ada@example.com,,,\n" +
 		"Bob,not-an-email,,,\n" +
@@ -66,7 +66,7 @@ func TestParseOrganizerCSV_ReportsAllRowIssues(t *testing.T) {
 		"Dup,ADA@example.com,,,\n" +
 		"Ok,ok@example.com,,,\n"
 
-	rows, issues, err := parseOrganizerCSV(strings.NewReader(csvData))
+	rows, issues, err := Parse(strings.NewReader(csvData))
 	require.NoError(t, err)
 	require.Len(t, rows, 1)
 	assert.Equal(t, "Ok", rows[0].Organizer.Handle)
@@ -84,11 +84,11 @@ func TestParseOrganizerCSV_ReportsAllRowIssues(t *testing.T) {
 	}, got)
 }
 
-func TestParseOrganizerCSV_EmptyFile(t *testing.T) {
-	_, _, err := parseOrganizerCSV(strings.NewReader("  \n"))
-	assert.ErrorIs(t, err, errEmptyImportFile)
+func TestParse_EmptyFile(t *testing.T) {
+	_, _, err := Parse(strings.NewReader("  \n"))
+	assert.ErrorIs(t, err, ErrEmptyFile)
 
-	_, issues, err := parseOrganizerCSV(strings.NewReader("handle,email\n"))
+	_, issues, err := Parse(strings.NewReader("handle,email\n"))
 	require.NoError(t, err)
 	require.Len(t, issues, 1)
 	assert.Equal(t, "the file contains no data rows", issues[0].Message)
