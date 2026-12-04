@@ -64,7 +64,12 @@ func (s *Server) ImportOrganizers(c *gin.Context) {
 	}
 
 	if fileHeader.Size > maxOrganizerImportSize {
-		respondWithProblem(c, http.StatusRequestEntityTooLarge, "Payload Too Large", "The CSV file must not exceed 2 MB")
+		respondWithProblem(
+			c,
+			http.StatusRequestEntityTooLarge,
+			"Payload Too Large",
+			"The CSV file must not exceed 2 MB",
+		)
 
 		return
 	}
