@@ -58,7 +58,7 @@ func AuthMiddleware(ctx context.Context, issuerURL, clientID string, skipTLSVeri
 			return
 		}
 
-		userID, email, emailVerified, groups, err := validateTokenAndGetUserID(tokenString, jwks, expectedIssuer)
+		identity, err := validateTokenAndGetIdentity(tokenString, jwks, expectedIssuer)
 		if err != nil {
 			reqLogger.Warn("Token verification failed",
 				"error", err,
@@ -71,15 +71,17 @@ func AuthMiddleware(ctx context.Context, issuerURL, clientID string, skipTLSVeri
 		}
 
 		// Add user ID to context and logging
-		c.Set("userID", userID)
-		c.Set("userEmail", email)
-		c.Set("userEmailVerified", emailVerified)
-		c.Set("userGroups", groups)
-		sloggin.AddCustomAttributes(c, slog.String("user_id", userID))
+		c.Set("userID", identity.UserID)
+		c.Set("userEmail", identity.Email)
+		c.Set("userEmailVerified", identity.EmailVerified)
+		c.Set("userGroups", identity.Groups)
+		c.Set("userName", identity.Name)
+		c.Set("userPreferredUsername", identity.PreferredUsername)
+		sloggin.AddCustomAttributes(c, slog.String("user_id", identity.UserID))
 
-		ctxWithUser := context.WithValue(c.Request.Context(), domain.UserIDKey, userID)
-		ctxWithUser = context.WithValue(ctxWithUser, domain.UserEmailKey, email)
-		ctxWithUser = context.WithValue(ctxWithUser, domain.UserEmailVerifiedKey, emailVerified)
+		ctxWithUser := context.WithValue(c.Request.Context(), domain.UserIDKey, identity.UserID)
+		ctxWithUser = context.WithValue(ctxWithUser, domain.UserEmailKey, identity.Email)
+		ctxWithUser = context.WithValue(ctxWithUser, domain.UserEmailVerifiedKey, identity.EmailVerified)
 		c.Request = c.Request.WithContext(ctxWithUser)
 
 		c.Next()
@@ -174,52 +176,78 @@ func extractBearerToken(authHeader string) (string, error) {
 	return parts[1], nil
 }
 
-// validateTokenAndGetUserID validates the JWT signature, checks claims, and extracts the subject and groups.
-func validateTokenAndGetUserID(
+// tokenIdentity holds the claims of a verified access token that the
+// application cares about.
+type tokenIdentity struct {
+	UserID            string
+	Email             string
+	EmailVerified     *bool
+	Groups            []string
+	Name              string
+	PreferredUsername string
+}
+
+// validateTokenAndGetIdentity validates the JWT signature, checks claims, and extracts the subject,
+// email, groups and display name claims.
+func validateTokenAndGetIdentity(
 	tokenString string,
 	jwks *keyfunc.JWKS,
 	expectedIssuer string,
-) (userID, email string, emailVerified *bool, groups []string, err error) {
+) (*tokenIdentity, error) {
 	token, err := jwt.Parse(tokenString, jwks.Keyfunc)
 	if err != nil || !token.Valid {
-		return "", "", nil, nil, fmt.Errorf("invalid token: %w", err)
+		return nil, fmt.Errorf("invalid token: %w", err)
 	}
 
 	claims, ok := token.Claims.(jwt.MapClaims)
 	if !ok {
-		return "", "", nil, nil, errors.New("invalid token claims structure")
+		return nil, errors.New("invalid token claims structure")
 	}
 
+	return identityFromClaims(claims, expectedIssuer)
+}
+
+// identityFromClaims checks the issuer and subject and extracts the identity
+// from already verified token claims.
+func identityFromClaims(claims jwt.MapClaims, expectedIssuer string) (*tokenIdentity, error) {
 	iss, ok := claims["iss"].(string)
 	if !ok || iss != expectedIssuer {
-		return "", "", nil, nil, errors.New("invalid issuer")
+		return nil, errors.New("invalid issuer")
 	}
 
-	userID, ok = claims["sub"].(string)
-	if !ok || userID == "" {
-		return "", "", nil, nil, errors.New("missing subject in token")
+	sub, ok := claims["sub"].(string)
+	if !ok || sub == "" {
+		return nil, errors.New("missing subject in token")
 	}
 
 	// Dex wraps the configured userID in a protobuf-encoded subject; unwrap it
 	// so the rest of the application can key off the plain user ID.
-	userID = DecodeDexSub(userID)
+	identity := &tokenIdentity{UserID: DecodeDexSub(sub)}
 
 	if e, ok := claims["email"].(string); ok {
-		email = e
+		identity.Email = e
 	}
 
 	if v, ok := claims["email_verified"].(bool); ok {
 		b := v
-		emailVerified = &b
+		identity.EmailVerified = &b
+	}
+
+	if n, ok := claims["name"].(string); ok {
+		identity.Name = n
+	}
+
+	if u, ok := claims["preferred_username"].(string); ok {
+		identity.PreferredUsername = u
 	}
 
 	if groupsClaim, ok := claims["groups"].([]any); ok {
 		for _, g := range groupsClaim {
 			if s, ok := g.(string); ok {
-				groups = append(groups, s)
+				identity.Groups = append(identity.Groups, s)
 			}
 		}
 	}
 
-	return userID, email, emailVerified, groups, nil
+	return identity, nil
 }

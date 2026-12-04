@@ -4,6 +4,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -134,7 +135,7 @@ func (s *Server) LinkMe(c *gin.Context) {
 	organizer, err := s.organizerRepo.GetByEmail(c.Request.Context(), email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			respondWithNotFoundProblem(c, "Organizer not found")
+			s.handleUnknownLoginEmail(c, userID, email)
 
 			return
 		}
@@ -167,6 +168,78 @@ func (s *Server) LinkMe(c *gin.Context) {
 
 	slog.Info("LinkMe: linked organizer to user", "organizer_id", organizer.ID, "user_id", userID)
 	c.JSON(http.StatusOK, toMeResponse(organizer, s.isAdmin(c, userID)))
+}
+
+// handleUnknownLoginEmail answers LinkMe when no organizer carries the email
+// of the logged-in user. Admins get an organizer record provisioned from their
+// token claims, so a fresh installation is usable without seeding; everybody
+// else gets a 404 that the frontend turns into an explanation.
+func (s *Server) handleUnknownLoginEmail(c *gin.Context, userID, email string) {
+	if !s.isAdmin(c, userID) {
+		respondWithNotFoundProblem(c, "No organizer record exists for "+email)
+
+		return
+	}
+
+	organizer, err := s.provisionAdminOrganizer(c, userID, email)
+	if err != nil {
+		respondWithInternalServerProblem(c, "Failed to provision admin organizer: "+err.Error())
+
+		return
+	}
+
+	slog.Info("LinkMe: provisioned organizer for admin", "organizer_id", organizer.ID, "user_id", userID)
+	c.JSON(http.StatusCreated, toMeResponse(organizer, true))
+}
+
+// provisionAdminOrganizer creates an organizer for an admin who logs in for
+// the first time. Handle and real name come from the token's profile claims
+// and fall back to the local part of the email address.
+func (s *Server) provisionAdminOrganizer(c *gin.Context, userID, email string) (*domain.Organizer, error) {
+	name := contextString(c, "userName")
+
+	handle := strings.TrimSpace(contextString(c, "userPreferredUsername"))
+	if handle == "" {
+		handle = strings.TrimSpace(name)
+	}
+
+	if handle == "" {
+		handle, _, _ = strings.Cut(email, "@")
+	}
+
+	slug, err := s.uniqueOrganizerSlug(c.Request.Context(), handle)
+	if err != nil {
+		return nil, err
+	}
+
+	sub := userID
+	organizer := &domain.Organizer{
+		OidcSub:   &sub,
+		Handle:    handle,
+		Slug:      slug,
+		Realname:  strings.TrimSpace(name),
+		Email:     email,
+		Languages: []string{},
+	}
+
+	if err := s.organizerRepo.Create(c.Request.Context(), organizer); err != nil {
+		return nil, err
+	}
+
+	return organizer, nil
+}
+
+// contextString reads a string value from the gin context and returns "" when
+// it is missing or of another type.
+func contextString(c *gin.Context, key string) string {
+	v, ok := c.Get(key)
+	if !ok {
+		return ""
+	}
+
+	str, _ := v.(string)
+
+	return str
 }
 
 func (s *Server) isAdmin(c *gin.Context, userID string) bool {

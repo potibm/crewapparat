@@ -14,6 +14,7 @@ import { Logo } from "@core/logo/Logo";
 import { useAppConfig } from "@core/config/useConfig";
 import { useMyCodeOfConduct } from "../components/code-of-conduct/useMyCodeOfConduct";
 import { CodeOfConductAcceptance } from "../components/code-of-conduct/CodeOfConductAcceptance";
+import { MissingOrganizer } from "../components/auth/MissingOrganizer";
 
 const MyUserMenu = () => (
   <UserMenu>
@@ -68,7 +69,7 @@ export const MyMenu = (props: MenuProps) => {
 };
 
 export const MyLayout = (props: LayoutProps) => {
-  const { state, codeOfConduct, accept } = useMyCodeOfConduct();
+  const { state, codeOfConduct, problem, accept } = useMyCodeOfConduct();
 
   if (state === "checking") {
     return (
@@ -82,6 +83,16 @@ export const MyLayout = (props: LayoutProps) => {
       >
         <CircularProgress />
       </Box>
+    );
+  }
+
+  if (state === "unavailable" && problem) {
+    return (
+      <MissingOrganizer
+        problem={problem}
+        // A full reload also resets React Admin's cached permissions.
+        onRetry={() => globalThis.location.reload()}
+      />
     );
   }
 
