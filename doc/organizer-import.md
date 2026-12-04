@@ -1,0 +1,34 @@
+# Organizer CSV import
+
+Admins can bulk-create organizers from a CSV file via **Organizers → Import** in the admin panel
+(`POST /api/admin/organizers/import`, multipart field `file`).
+
+## Columns
+
+The first line must contain the column names. Names are matched case-insensitively, the order does
+not matter, and unknown columns are reported as errors so typos do not go unnoticed.
+
+| Column                    | Required | Notes                                                     |
+| ------------------------- | -------- | --------------------------------------------------------- |
+| `handle`                  | yes      | Slug is derived from it and made unique automatically     |
+| `email`                   | yes      | Plain address; used to match the organizer on first login |
+| `realname`                | no       |                                                           |
+| `phone`                   | no       |                                                           |
+| `slack_handle`            | no       |                                                           |
+| `slack_profile_url`       | no       | `https://<workspace>.slack.com/team/<id>`                 |
+| `mediawiki_profile_url`   | no       | http(s) URL                                               |
+| `pronouns`                | no       |                                                           |
+| `languages`               | no       | Two-letter codes, separated by `\|`, e.g. `de\|en`        |
+| `demozoo_id`              | no       | Positive number                                           |
+| `first_year_as_organizer` | no       | Between 1980 and next year                                |
+
+Comma-, semicolon- (German Excel) and tab-separated files are detected automatically; a UTF-8 BOM is
+ignored. The dialog offers a template with all columns.
+
+## Behaviour
+
+- **All or nothing on validation**: if any row is invalid, nothing is imported and every problem is
+  reported with line and column (HTTP 422).
+- **Idempotent**: rows whose email already exists are skipped, so the same file can be uploaded again.
+- **Dry run**: `dry_run=true` (the dialog's _Check file_) reports what would happen without writing.
+- Imported organizers have no `oidc_sub` yet; it is linked on their first login by email address.

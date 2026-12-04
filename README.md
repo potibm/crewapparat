@@ -98,4 +98,5 @@ mise run docker:build # container image
 - [concept & planned data model](CONCEPT.md)
 - [configuration](doc/configuration.md)
 - [authentication](doc/auth.md)
+- [organizer CSV import](doc/organizer-import.md)
 - [setting up a global traefik service](doc/global-traefik.md)
