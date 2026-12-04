@@ -160,3 +160,10 @@ func TestImportOrganizers_MissingFile(t *testing.T) {
 
 	assert.Equal(t, http.StatusBadRequest, w.Code)
 }
+
+func TestImportOrganizers_EmptyFile(t *testing.T) {
+	r, _ := setupImportRouter(t, []string{importTestAdminGroup})
+
+	w := postImport(t, r, "", false)
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
