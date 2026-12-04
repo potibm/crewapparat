@@ -44,17 +44,85 @@ let meCache: { data: MeData; expires: number } | null = null;
 let mePromise: Promise<MeData | null> | null = null;
 const ME_TTL_MS = 60_000;
 
-export const linkMe = async (): Promise<boolean> => {
+/**
+ * Why the logged-in user could not be resolved to an organizer record.
+ * - not_found: no organizer carries the user's email address
+ * - conflict: the organizer is linked to a different login
+ * - email_missing: the IdP sent no email claim
+ * - email_unverified: the IdP marked the email as unverified
+ * - unknown: any other failure (server error, network, ...)
+ */
+export type MeProblemReason =
+  "not_found" | "conflict" | "email_missing" | "email_unverified" | "unknown";
+
+export interface MeProblem {
+  reason: MeProblemReason;
+  status?: number;
+  detail?: string;
+  email?: string;
+}
+
+let meProblem: MeProblem | null = null;
+
+/** The reason of the last failed fetchMe(), or null. */
+export const getMeProblem = (): MeProblem | null => meProblem;
+
+const reasonForStatus = (status: number): MeProblemReason => {
+  switch (status) {
+    case 404:
+      return "not_found";
+    case 409:
+      return "conflict";
+    case 400:
+      return "email_missing";
+    case 403:
+      return "email_unverified";
+    default:
+      return "unknown";
+  }
+};
+
+const problemFromResponse = async (res: Response): Promise<MeProblem> => {
+  let detail: string | undefined;
+  try {
+    const body = (await res.json()) as { detail?: unknown };
+    if (typeof body.detail === "string") detail = body.detail;
+  } catch {
+    // Not a problem+json body; the status code is enough.
+  }
+
+  let email: string | undefined;
+  try {
+    const user = await userManager?.getUser();
+    email = user?.profile.email;
+  } catch {
+    // Ignore: the email is only used to make the message more helpful.
+  }
+
+  return {
+    reason: reasonForStatus(res.status),
+    status: res.status,
+    detail,
+    email,
+  };
+};
+
+/**
+ * Links the logged-in user to the organizer with the same email address.
+ * For admins without a record, the backend provisions one. Returns null on
+ * success, otherwise the reason why linking failed.
+ */
+export const linkMe = async (): Promise<MeProblem | null> => {
   try {
     const token = await getAccessToken();
     const res = await fetch("/api/admin/me/link", {
       method: "POST",
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
-    return res.ok;
+    return res.ok ? null : await problemFromResponse(res);
   } catch (error) {
     log.warn("Failed to link /me", error);
-    return false;
+    return { reason: "unknown" };
   }
 };
 
@@ -66,33 +134,33 @@ export const fetchMe = async (): Promise<MeData | null> => {
   mePromise = (async () => {
     try {
       const token = await getAccessToken();
-      const res = await fetch("/api/admin/me", {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-      if (res.ok) {
-        const data = (await res.json()) as MeData;
-        meCache = { data, expires: Date.now() + ME_TTL_MS };
-        return data;
-      }
+      const headers: HeadersInit = token
+        ? { Authorization: `Bearer ${token}` }
+        : {};
+      let res = await fetch("/api/admin/me", { headers });
 
       // First-login linking per concept §4.1.5: try to link once, then retry.
       if (res.status === 404) {
-        const linked = await linkMe();
-        if (linked) {
-          const retry = await fetch("/api/admin/me", {
-            headers: token ? { Authorization: `Bearer ${token}` } : {},
-          });
-          if (retry.ok) {
-            const data = (await retry.json()) as MeData;
-            meCache = { data, expires: Date.now() + ME_TTL_MS };
-            return data;
-          }
+        const linkProblem = await linkMe();
+        if (linkProblem) {
+          meProblem = linkProblem;
+          return null;
         }
+        res = await fetch("/api/admin/me", { headers });
       }
 
+      if (res.ok) {
+        const data = (await res.json()) as MeData;
+        meCache = { data, expires: Date.now() + ME_TTL_MS };
+        meProblem = null;
+        return data;
+      }
+
+      meProblem = await problemFromResponse(res);
       return null;
     } catch (error) {
       log.warn("Failed to fetch /me", error);
+      meProblem = { reason: "unknown" };
       return null;
     } finally {
       mePromise = null;
@@ -105,6 +173,7 @@ export const fetchMe = async (): Promise<MeData | null> => {
 export const invalidateMe = (): void => {
   meCache = null;
   mePromise = null;
+  meProblem = null;
 };
 
 export const authProvider: AuthProvider = {

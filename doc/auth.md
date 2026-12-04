@@ -17,12 +17,12 @@ auth:
   skip_tls_verify: false
 ```
 
-| Key | Environment Variable | Description |
-|-----|---------------------|-------------|
-| `auth.type` | `AUTH_TYPE` | Authentication type. Currently only `oidc` is supported. |
-| `auth.name` | `AUTH_NAME` | Display name of the Identity Provider (shown on the login button). |
-| `auth.authority` | `AUTH_AUTHORITY` | OIDC Issuer URL (must expose `/.well-known/openid-configuration`). |
-| `auth.client_id` | `AUTH_CLIENT_ID` | OIDC Client ID registered with the provider. |
+| Key                    | Environment Variable   | Description                                                                                                                 |
+| ---------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `auth.type`            | `AUTH_TYPE`            | Authentication type. Currently only `oidc` is supported.                                                                    |
+| `auth.name`            | `AUTH_NAME`            | Display name of the Identity Provider (shown on the login button).                                                          |
+| `auth.authority`       | `AUTH_AUTHORITY`       | OIDC Issuer URL (must expose `/.well-known/openid-configuration`).                                                          |
+| `auth.client_id`       | `AUTH_CLIENT_ID`       | OIDC Client ID registered with the provider.                                                                                |
 | `auth.skip_tls_verify` | `AUTH_SKIP_TLS_VERIFY` | **Development only.** Disables TLS certificate verification for the OIDC discovery endpoint. Must be `false` in production. |
 
 ### Authentication Flow
@@ -33,6 +33,20 @@ auth:
 4. **API Calls**: The `dataProvider` automatically attaches the access token as a `Bearer` header to every `/api/admin` request.
 5. **Backend Validation**: The `AuthMiddleware` verifies the JWT signature and issuer against the configured OIDC provider. Valid tokens inject the `userID` into the Gin context and GORM request context.
 6. **Audit Trail**: The GORM audit callbacks automatically populate `created_by`, `modified_by`, and `deleted_by` fields on all models that embed `AuditModel`.
+
+### Matching a login to an organizer
+
+After login the frontend calls `GET /api/admin/me`. If no organizer is linked to the token's `sub` yet,
+it calls `POST /api/admin/me/link`, which looks the organizer up by the token's `email` claim and stores
+the `sub` on it.
+
+- **No organizer with that email**: regular users get a 404 and the frontend shows an explanation
+  ("No crew record found") with _Try again_ and _Log out_ instead of an empty page.
+- **Admins** (member of `auth.oidc_admin_group` or listed in `auth.proxy_admins`) get an organizer
+  provisioned on the spot: handle from `preferred_username`, falling back to `name` and then the local part
+  of the email address; real name from `name`.
+- Other failures (record linked to another `sub`, missing or unverified email) are explained on the
+  same screen.
 
 ### Default Local Credentials
 

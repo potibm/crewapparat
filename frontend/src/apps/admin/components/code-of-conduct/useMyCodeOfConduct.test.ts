@@ -3,6 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 
 const mocks = vi.hoisted(() => ({
   fetchMe: vi.fn(),
+  getMeProblem: vi.fn((): unknown => null),
   getAccessToken: vi.fn(async () => "test-token"),
   invalidateMe: vi.fn(),
 }));
@@ -67,6 +68,21 @@ describe("useMyCodeOfConduct", () => {
     const { result } = renderHook(() => useMyCodeOfConduct());
 
     await waitFor(() => expect(result.current.state).toBe("accepted"));
+  });
+
+  it("reports unlinked users together with the reason", async () => {
+    const problem = {
+      reason: "not_found",
+      status: 404,
+      email: "nobody@example.com",
+    };
+    mocks.fetchMe.mockResolvedValue(null);
+    mocks.getMeProblem.mockReturnValueOnce(problem);
+
+    const { result } = renderHook(() => useMyCodeOfConduct());
+
+    await waitFor(() => expect(result.current.state).toBe("unavailable"));
+    expect(result.current.problem).toEqual(problem);
   });
 
   it("accepts and re-checks the status", async () => {

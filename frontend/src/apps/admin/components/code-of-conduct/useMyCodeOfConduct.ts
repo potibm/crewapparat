@@ -2,28 +2,43 @@ import { useCallback, useEffect, useState } from "react";
 import {
   fetchMe,
   getAccessToken,
+  getMeProblem,
   invalidateMe,
+  type MeProblem,
 } from "../../providers/authProvider";
 import type { CodeOfConductRecord } from "../../resources/code-of-conduct/code-of-conduct.types";
 
 export type MyCodeOfConduct = CodeOfConductRecord;
 
-type GateState = "checking" | "accepted" | "required";
+// "unavailable": the user is logged in, but no organizer record could be
+// resolved for them; `problem` says why.
+type GateState = "checking" | "accepted" | "required" | "unavailable";
 
 export const useMyCodeOfConduct = () => {
   const [state, setState] = useState<GateState>("checking");
   const [codeOfConduct, setCodeOfConduct] = useState<MyCodeOfConduct | null>(
     null,
   );
+  const [problem, setProblem] = useState<MeProblem | null>(null);
 
   const load = useCallback(async () => {
     setState("checking");
 
     const me = await fetchMe();
 
-    // Unlinked users cannot accept anything, and React Admin handles the
-    // missing permissions; there is nothing to gate.
-    if (!me || !me.code_of_conduct || me.code_of_conduct_accepted_at) {
+    if (!me) {
+      // Without an organizer record the user can neither accept anything nor
+      // see any resource: explain why instead of rendering an empty page.
+      const meProblem = getMeProblem();
+      setProblem(meProblem);
+      setState(meProblem ? "unavailable" : "accepted");
+
+      return;
+    }
+
+    setProblem(null);
+
+    if (!me.code_of_conduct || me.code_of_conduct_accepted_at) {
       setState("accepted");
 
       return;
@@ -73,5 +88,5 @@ export const useMyCodeOfConduct = () => {
     await load();
   }, [codeOfConduct, load]);
 
-  return { state, codeOfConduct, accept };
+  return { state, codeOfConduct, problem, accept };
 };
