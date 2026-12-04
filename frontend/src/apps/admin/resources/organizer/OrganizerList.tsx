@@ -7,7 +7,13 @@ import {
   EditButton,
   DeleteButton,
   useGetList,
+  usePermissions,
+  TopToolbar,
+  FilterButton,
+  CreateButton,
+  ExportButton,
 } from "react-admin";
+import { ImportOrganizersButton } from "./ImportOrganizersButton";
 import { AvatarLightbox } from "./AvatarLightbox";
 import { OrganizerAvatar } from "./OrganizerAvatar";
 import { SlackIcon } from "./OrganizerIcons";
@@ -36,6 +42,8 @@ const OrganizerListContent = () => {
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const { permissions } = usePermissions();
+  const isAdmin = Array.isArray(permissions) && permissions.includes("admin");
 
   const { data: eventYears } = useGetList("event-years", {
     pagination: { page: 1, perPage: 100 },
@@ -76,6 +84,14 @@ const OrganizerListContent = () => {
         filter={{ event_year_id: activeYear }}
         filterDefaultValues={{ status: "confirmed" }}
         filters={organizerFilters}
+        actions={
+          <TopToolbar>
+            <FilterButton />
+            <CreateButton />
+            {isAdmin && <ImportOrganizersButton />}
+            <ExportButton />
+          </TopToolbar>
+        }
       >
         <DataTable
           bulkActionButtons={false}
