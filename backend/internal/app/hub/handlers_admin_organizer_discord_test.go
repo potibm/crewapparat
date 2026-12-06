@@ -47,10 +47,10 @@ func newOrganizerTestRouter(t *testing.T) (*gin.Engine, *store.Store) {
 	return r, st
 }
 
-func organizerMultipart(t *testing.T, fields map[string]string) (*bytes.Buffer, string) {
+func organizerMultipart(t *testing.T, fields map[string]string) (body *bytes.Buffer, contentType string) {
 	t.Helper()
 
-	body := &bytes.Buffer{}
+	body = &bytes.Buffer{}
 	writer := multipart.NewWriter(body)
 
 	for key, value := range fields {
