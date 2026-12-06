@@ -1,10 +1,10 @@
-import { Edit, SimpleForm, TextInput, BooleanInput } from "react-admin";
+import { Edit, SimpleForm } from "react-admin";
+import { EventYearInputs } from "./EventYearInputs";
 
 const EventYearEdit = () => (
-  <Edit>
+  <Edit redirect="list">
     <SimpleForm>
-      <TextInput source="year" />
-      <BooleanInput source="is_active" />
+      <EventYearInputs isEdit />
     </SimpleForm>
   </Edit>
 );
