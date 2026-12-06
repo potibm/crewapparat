@@ -27,3 +27,6 @@ coverage
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+
+# TypeScript build cache
+*.tsbuildinfo
