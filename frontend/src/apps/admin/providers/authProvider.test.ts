@@ -1,5 +1,27 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fetchMe, getMeProblem, invalidateMe } from "./authProvider";
+
+const oidc = vi.hoisted(() => ({
+  getUser: vi.fn(),
+}));
+
+vi.mock("oidc-client-ts", () => ({
+  UserManager: vi.fn(function UserManager() {
+    return { getUser: oidc.getUser };
+  }),
+}));
+
+import {
+  configureOidc,
+  fetchMe,
+  getMeProblem,
+  invalidateMe,
+} from "./authProvider";
+
+const loggedInUser = {
+  expired: false,
+  access_token: "test-token",
+  profile: { email: "ada@example.com" },
+};
 
 const me = {
   id: "organizer-1",
@@ -30,7 +52,39 @@ const stubFetch = (...responses: Response[]) => {
 
 describe("fetchMe", () => {
   beforeEach(() => {
+    vi.unstubAllGlobals();
     invalidateMe();
+    configureOidc("https://idp.example.com", "crewapparat");
+    oidc.getUser.mockResolvedValue(loggedInUser);
+  });
+
+  it("sends the access token", async () => {
+    const fetchMock = stubFetch(response(200, me));
+
+    await fetchMe();
+
+    expect(fetchMock.mock.calls[0][1]).toEqual({
+      headers: { Authorization: "Bearer test-token" },
+    });
+  });
+
+  it.each([
+    ["no user is logged in", null],
+    ["the session expired", { ...loggedInUser, expired: true }],
+  ])("reports no problem and fetches nothing when %s", async (_case, user) => {
+    oidc.getUser.mockResolvedValue(user);
+    const fetchMock = stubFetch();
+
+    await expect(fetchMe()).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(getMeProblem()).toBeNull();
+  });
+
+  it("reports no problem when the backend rejects the token", async () => {
+    stubFetch(response(401, { error: "Invalid or expired token" }));
+
+    await expect(fetchMe()).resolves.toBeNull();
+    expect(getMeProblem()).toBeNull();
   });
 
   it("returns the organizer and clears earlier problems", async () => {
