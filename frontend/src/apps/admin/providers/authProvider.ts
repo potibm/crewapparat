@@ -134,9 +134,15 @@ export const fetchMe = async (): Promise<MeData | null> => {
   mePromise = (async () => {
     try {
       const token = await getAccessToken();
-      const headers: HeadersInit = token
-        ? { Authorization: `Bearer ${token}` }
-        : {};
+      if (!token) {
+        // Not logged in (or the session expired): there is no profile to load,
+        // and that is not a problem to report. React Admin's checkAuth takes
+        // the visitor to the login page instead.
+        meProblem = null;
+        return null;
+      }
+
+      const headers: HeadersInit = { Authorization: `Bearer ${token}` };
       let res = await fetch("/api/admin/me", { headers });
 
       // First-login linking per concept §4.1.5: try to link once, then retry.
@@ -147,6 +153,13 @@ export const fetchMe = async (): Promise<MeData | null> => {
           return null;
         }
         res = await fetch("/api/admin/me", { headers });
+      }
+
+      if (res.status === 401) {
+        // The backend no longer accepts the token: treat it like being logged
+        // out rather than as a broken profile.
+        meProblem = null;
+        return null;
       }
 
       if (res.ok) {
