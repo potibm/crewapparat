@@ -25,6 +25,8 @@ not matter, and unknown columns are reported as errors so typos do not go unnoti
 | `phone`                   | no       |                                                           |
 | `slack_handle`            | no       |                                                           |
 | `slack_profile_url`       | no       | `https://<workspace>.slack.com/team/<id>`                 |
+| `discord_handle`          | no       | Discord username                                          |
+| `discord_user_id`         | no       | Numeric Discord user ID, 17 to 20 digits                  |
 | `mediawiki_profile_url`   | no       | http(s) URL                                               |
 | `pronouns`                | no       |                                                           |
 | `languages`               | no       | Two-letter codes, separated by `\|`, e.g. `de\|en`        |

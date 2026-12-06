@@ -686,6 +686,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 
 ## Assets
 
-| Package                                                                         | License                                                               |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Logo Icon "Identification Badge" by [Phosphor Icons](https://phosphoricons.com) | [MIT](https://github.com/phosphor-icons/homepage/blob/master/LICENSE) |
+| Package                                                                         | License                                                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Logo Icon "Identification Badge" by [Phosphor Icons](https://phosphoricons.com) | [MIT](https://github.com/phosphor-icons/homepage/blob/master/LICENSE)           |
+| Discord icon from [Simple Icons](https://simpleicons.org)                       | [CC0-1.0](https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md) |

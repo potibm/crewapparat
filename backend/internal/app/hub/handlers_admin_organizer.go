@@ -183,6 +183,8 @@ func parseOrganizerFromMultipart(c *gin.Context) (domain.Organizer, error) {
 	organizer.Phone = c.PostForm("phone")
 	organizer.SlackHandle = c.PostForm("slack_handle")
 	organizer.SlackProfileURL = c.PostForm("slack_profile_url")
+	organizer.DiscordHandle = strings.TrimSpace(c.PostForm("discord_handle"))
+	organizer.DiscordUserID = strings.TrimSpace(c.PostForm("discord_user_id"))
 	organizer.MediaWikiProfileURL = c.PostForm("mediawiki_profile_url")
 	organizer.Pronouns = c.PostForm("pronouns")
 	organizer.Languages = c.PostFormArray("languages")
@@ -256,6 +258,12 @@ func (s *Server) CreateOrganizer(c *gin.Context) {
 	}
 
 	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+		respondWithBadRequestProblem(c, err.Error())
+
+		return
+	}
+
+	if err := domain.ValidateDiscordUserID(organizer.DiscordUserID); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return
@@ -374,6 +382,12 @@ func (s *Server) UpdateOrganizer(c *gin.Context) {
 	}
 
 	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+		respondWithBadRequestProblem(c, err.Error())
+
+		return
+	}
+
+	if err := domain.ValidateDiscordUserID(organizer.DiscordUserID); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return

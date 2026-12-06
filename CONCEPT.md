@@ -29,6 +29,8 @@ type Organizer struct {
     Email       string
     Phone       string
     SlackHandle string
+    DiscordHandle string
+    DiscordUserID string // snowflake, 17-20 digits
     AvatarURL   string
     DemozooID   *uint
     Pronouns    string

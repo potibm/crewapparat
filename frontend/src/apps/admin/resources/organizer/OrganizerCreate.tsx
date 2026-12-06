@@ -11,6 +11,7 @@ import {
 } from "react-admin";
 import { useAppConfig } from "@core/config/useConfig";
 import { DemozooScenerInput } from "./DemozooScenerInput";
+import { validateDiscordUserId } from "./organizerValidation";
 
 const validateSlackProfileUrl = (value?: string) =>
   value && !/^https:\/\/[a-z0-9-]+\.slack\.com\/team\/[A-Za-z0-9]+$/.test(value)
@@ -51,6 +52,12 @@ const OrganizerCreate = () => {
         <TextInput source="email" />
         <TextInput source="phone" />
         <TextInput source="slack_handle" />
+        <TextInput source="discord_handle" label="Discord username" />
+        <TextInput
+          source="discord_user_id"
+          label="Discord user ID"
+          validate={validateDiscordUserId}
+        />
         <AutocompleteInput
           source="pronouns"
           choices={pronounChoices}

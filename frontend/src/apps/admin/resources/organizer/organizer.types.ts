@@ -11,6 +11,8 @@ export interface OrganizerRecord extends RaRecord {
   phone: string;
   slack_handle?: string;
   slack_profile_url?: string;
+  discord_handle?: string;
+  discord_user_id?: string;
   mediawiki_profile_url?: string;
   avatar_url?: string;
   demozoo_id?: number;

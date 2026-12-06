@@ -23,7 +23,13 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import EmailIcon from "@mui/icons-material/Email";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PhoneIcon from "@mui/icons-material/Phone";
-import { DemozooIcon, SlackIcon, MediaWikiIcon } from "./OrganizerIcons";
+import {
+  DemozooIcon,
+  DiscordIcon,
+  SlackIcon,
+  MediaWikiIcon,
+} from "./OrganizerIcons";
+import { discordProfileUrl } from "./organizerValidation";
 import { OrganizerRecord } from "./organizer.types";
 import { AvatarLightbox } from "./AvatarLightbox";
 import { OrganizerAvatar } from "./OrganizerAvatar";
@@ -46,6 +52,28 @@ const SlackContact = ({ record }: { record: OrganizerRecord }) => {
       sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
     >
       {record.slack_handle || "Slack profile"}
+      <OpenInNewIcon fontSize="inherit" />
+    </Link>
+  );
+};
+
+const DiscordContact = ({ record }: { record: OrganizerRecord }) => {
+  if (!record.discord_handle && !record.discord_user_id) {
+    return <Typography variant="body1">—</Typography>;
+  }
+
+  if (!record.discord_user_id) {
+    return <Typography variant="body1">{record.discord_handle}</Typography>;
+  }
+
+  return (
+    <Link
+      href={discordProfileUrl(record.discord_user_id)}
+      target="_blank"
+      rel="noopener noreferrer"
+      sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
+    >
+      {record.discord_handle || "Discord profile"}
       <OpenInNewIcon fontSize="inherit" />
     </Link>
   );
@@ -254,6 +282,10 @@ const OrganizerShowContent = () => {
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <SlackIcon fontSize="small" color="action" />
                 <SlackContact record={record} />
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <DiscordIcon fontSize="small" color="action" />
+                <DiscordContact record={record} />
               </Box>
             </Stack>
           </CardContent>

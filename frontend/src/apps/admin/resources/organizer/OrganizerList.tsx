@@ -16,7 +16,8 @@ import {
 import { ImportOrganizersButton } from "./ImportOrganizersButton";
 import { AvatarLightbox } from "./AvatarLightbox";
 import { OrganizerAvatar } from "./OrganizerAvatar";
-import { SlackIcon } from "./OrganizerIcons";
+import { DiscordIcon, SlackIcon } from "./OrganizerIcons";
+import { discordProfileUrl } from "./organizerValidation";
 import type { OrganizerRecord } from "./organizer.types";
 import {
   Box,
@@ -188,6 +189,33 @@ const OrganizerListContent = () => {
                       }}
                     >
                       <SlackIcon fontSize="small" />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Tooltip title={record.discord_handle || "No Discord"} arrow>
+                  <span>
+                    <IconButton
+                      size="small"
+                      component="a"
+                      href={
+                        record.discord_user_id
+                          ? discordProfileUrl(record.discord_user_id)
+                          : undefined
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      disabled={
+                        !record.discord_handle && !record.discord_user_id
+                      }
+                      onClick={(event) => event.stopPropagation()}
+                      sx={{
+                        color:
+                          record.discord_handle || record.discord_user_id
+                            ? "action"
+                            : "action.disabled",
+                      }}
+                    >
+                      <DiscordIcon fontSize="small" />
                     </IconButton>
                   </span>
                 </Tooltip>
