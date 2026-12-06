@@ -13,7 +13,7 @@ var (
 	slackProfileURLPattern = regexp.MustCompile(`^https://[a-zA-Z0-9-]+\.slack\.com/team/[A-Za-z0-9]+$`)
 	// Discord user IDs are snowflakes: unsigned 64-bit integers, which in
 	// practice are 17 to 20 decimal digits long.
-	discordUserIDPattern = regexp.MustCompile(`^[1-9][0-9]{16,19}$`)
+	discordUserIDPattern = regexp.MustCompile(`^[1-9]\d{16,19}$`)
 )
 
 // ValidateOrganizerProfileURLs checks the optional Slack and MediaWiki profile

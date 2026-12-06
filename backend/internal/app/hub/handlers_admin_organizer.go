@@ -209,6 +209,21 @@ func parseOrganizerFromMultipart(c *gin.Context) (domain.Organizer, error) {
 	return organizer, nil
 }
 
+// validateOrganizerFields runs the field validations shared by create and
+// update.
+func validateOrganizerFields(organizer *domain.Organizer) error {
+	err := domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
+	if err != nil {
+		return err
+	}
+
+	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+		return err
+	}
+
+	return domain.ValidateDiscordUserID(organizer.DiscordUserID)
+}
+
 func (s *Server) CreateOrganizer(c *gin.Context) {
 	userID, _ := c.Get("userID")
 
@@ -250,20 +265,7 @@ func (s *Server) CreateOrganizer(c *gin.Context) {
 
 	organizer.AvatarURL = avatarURL
 
-	err = domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
-	if err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateDiscordUserID(organizer.DiscordUserID); err != nil {
+	if err := validateOrganizerFields(&organizer); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return
@@ -374,20 +376,7 @@ func (s *Server) UpdateOrganizer(c *gin.Context) {
 
 	organizer.AvatarURL = avatarURL
 
-	err = domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
-	if err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateDiscordUserID(organizer.DiscordUserID); err != nil {
+	if err := validateOrganizerFields(&organizer); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return
