@@ -19,6 +19,8 @@ type dbOrganizer struct {
 	Phone                string    `gorm:"column:phone"`
 	SlackHandle          string    `gorm:"column:slack_handle"`
 	SlackProfileURL      string    `gorm:"column:slack_profile_url"`
+	DiscordHandle        string    `gorm:"column:discord_handle"`
+	DiscordUserID        string    `gorm:"column:discord_user_id"`
 	MediaWikiProfileURL  string    `gorm:"column:mediawiki_profile_url"`
 	AvatarURL            string    `gorm:"column:avatar_url"`
 	DemozooID            *uint     `gorm:"column:demozoo_id"`
@@ -47,6 +49,8 @@ func fromDomainOrganizer(o *domain.Organizer) *dbOrganizer {
 		Phone:                o.Phone,
 		SlackHandle:          o.SlackHandle,
 		SlackProfileURL:      o.SlackProfileURL,
+		DiscordHandle:        o.DiscordHandle,
+		DiscordUserID:        o.DiscordUserID,
 		MediaWikiProfileURL:  o.MediaWikiProfileURL,
 		AvatarURL:            o.AvatarURL,
 		DemozooID:            o.DemozooID,
@@ -73,6 +77,8 @@ func toDomainOrganizer(db *dbOrganizer) *domain.Organizer {
 		Phone:                db.Phone,
 		SlackHandle:          db.SlackHandle,
 		SlackProfileURL:      db.SlackProfileURL,
+		DiscordHandle:        db.DiscordHandle,
+		DiscordUserID:        db.DiscordUserID,
 		MediaWikiProfileURL:  db.MediaWikiProfileURL,
 		AvatarURL:            db.AvatarURL,
 		DemozooID:            db.DemozooID,

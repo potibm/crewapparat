@@ -36,6 +36,8 @@ interface OrganizerFormData {
   phone?: string;
   slack_handle?: string;
   slack_profile_url?: string;
+  discord_handle?: string;
+  discord_user_id?: string;
   mediawiki_profile_url?: string;
   pronouns?: string;
   languages?: string[];
@@ -60,6 +62,8 @@ const buildOrganizerFormData = (data: OrganizerFormData) => {
   formData.append("phone", data.phone || "");
   formData.append("slack_handle", data.slack_handle || "");
   formData.append("slack_profile_url", data.slack_profile_url || "");
+  formData.append("discord_handle", data.discord_handle || "");
+  formData.append("discord_user_id", data.discord_user_id || "");
   formData.append("mediawiki_profile_url", data.mediawiki_profile_url || "");
   formData.append("pronouns", data.pronouns || "");
   (data.languages || []).forEach((lang) => formData.append("languages", lang));

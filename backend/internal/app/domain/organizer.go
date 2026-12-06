@@ -15,6 +15,8 @@ type Organizer struct {
 	Phone                string    `json:"phone"`
 	SlackHandle          string    `json:"slack_handle,omitempty"`
 	SlackProfileURL      string    `json:"slack_profile_url,omitempty"`
+	DiscordHandle        string    `json:"discord_handle,omitempty"`
+	DiscordUserID        string    `json:"discord_user_id,omitempty"` // snowflake, kept as string for JS
 	MediaWikiProfileURL  string    `json:"mediawiki_profile_url,omitempty"`
 	AvatarURL            string    `json:"avatar_url,omitempty"`
 	DemozooID            *uint     `json:"demozoo_id,omitempty"`

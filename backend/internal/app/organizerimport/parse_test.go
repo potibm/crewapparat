@@ -99,3 +99,19 @@ func TestIsPlainEmailAddress(t *testing.T) {
 	assert.False(t, isPlainEmailAddress("Ada <ada@example.com>"))
 	assert.False(t, isPlainEmailAddress("ada"))
 }
+
+func TestParse_DiscordColumns(t *testing.T) {
+	csvData := "handle,email,discord_handle,discord_user_id\n" +
+		"Ada,ada@example.com,ada.lovelace,80351110224678912\n" +
+		"Bob,bob@example.com,bob,12345\n"
+
+	rows, issues, err := Parse(strings.NewReader(csvData))
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	assert.Equal(t, "ada.lovelace", rows[0].Organizer.DiscordHandle)
+	assert.Equal(t, "80351110224678912", rows[0].Organizer.DiscordUserID)
+
+	require.Len(t, issues, 1)
+	assert.Equal(t, 3, issues[0].Line)
+	assert.Equal(t, "discord_user_id", issues[0].Column)
+}

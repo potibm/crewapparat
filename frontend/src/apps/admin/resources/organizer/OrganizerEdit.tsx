@@ -21,6 +21,7 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { ParticipationSection } from "./ParticipationSection";
+import { validateDiscordUserId } from "./organizerValidation";
 
 const validateSlackProfileUrl = (value?: string) =>
   value && !/^https:\/\/[a-z0-9-]+\.slack\.com\/team\/[A-Za-z0-9]+$/.test(value)
@@ -209,6 +210,17 @@ const OrganizerEditForm = () => {
                   and choose &quot;Copy link to profile&quot;.
                 </Box>
               }
+            />
+            <TextInput
+              source="discord_handle"
+              label="Discord username"
+              helperText="Your unique Discord username, as shown below your display name in your profile."
+            />
+            <TextInput
+              source="discord_user_id"
+              label="Discord user ID"
+              validate={validateDiscordUserId}
+              helperText={`In Discord, enable Developer Mode (User Settings → Advanced), then click your avatar and choose "Copy User ID".`}
             />
             <TextInput
               source="mediawiki_profile_url"

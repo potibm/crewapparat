@@ -23,6 +23,8 @@ func newOrganizerFixture(t *testing.T, mutate func(o *domain.Organizer)) *domain
 		Phone:           "+49 123",
 		SlackHandle:     "slack",
 		SlackProfileURL: "https://slack.example/u/abc",
+		DiscordHandle:   "discord",
+		DiscordUserID:   "80351110224678912",
 		AvatarURL:       "https://example.com/a.png",
 		Pronouns:        "they/them",
 		Languages:       []string{"de", "en"},
@@ -80,6 +82,8 @@ func TestOrganizerRepository_RoundtripErhaeltAlleFelder(t *testing.T) {
 	require.Equal(t, original.Phone, loaded.Phone)
 	require.Equal(t, original.SlackHandle, loaded.SlackHandle)
 	require.Equal(t, original.SlackProfileURL, loaded.SlackProfileURL)
+	require.Equal(t, original.DiscordHandle, loaded.DiscordHandle)
+	require.Equal(t, original.DiscordUserID, loaded.DiscordUserID)
 	require.Equal(t, original.AvatarURL, loaded.AvatarURL)
 	require.Equal(t, original.Pronouns, loaded.Pronouns)
 	require.Equal(t, original.Languages, loaded.Languages)

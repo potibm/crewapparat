@@ -183,6 +183,8 @@ func parseOrganizerFromMultipart(c *gin.Context) (domain.Organizer, error) {
 	organizer.Phone = c.PostForm("phone")
 	organizer.SlackHandle = c.PostForm("slack_handle")
 	organizer.SlackProfileURL = c.PostForm("slack_profile_url")
+	organizer.DiscordHandle = strings.TrimSpace(c.PostForm("discord_handle"))
+	organizer.DiscordUserID = strings.TrimSpace(c.PostForm("discord_user_id"))
 	organizer.MediaWikiProfileURL = c.PostForm("mediawiki_profile_url")
 	organizer.Pronouns = c.PostForm("pronouns")
 	organizer.Languages = c.PostFormArray("languages")
@@ -205,6 +207,21 @@ func parseOrganizerFromMultipart(c *gin.Context) (domain.Organizer, error) {
 	}
 
 	return organizer, nil
+}
+
+// validateOrganizerFields runs the field validations shared by create and
+// update.
+func validateOrganizerFields(organizer *domain.Organizer) error {
+	err := domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
+	if err != nil {
+		return err
+	}
+
+	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+		return err
+	}
+
+	return domain.ValidateDiscordUserID(organizer.DiscordUserID)
 }
 
 func (s *Server) CreateOrganizer(c *gin.Context) {
@@ -248,14 +265,7 @@ func (s *Server) CreateOrganizer(c *gin.Context) {
 
 	organizer.AvatarURL = avatarURL
 
-	err = domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
-	if err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+	if err := validateOrganizerFields(&organizer); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return
@@ -366,14 +376,7 @@ func (s *Server) UpdateOrganizer(c *gin.Context) {
 
 	organizer.AvatarURL = avatarURL
 
-	err = domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
-	if err != nil {
-		respondWithBadRequestProblem(c, err.Error())
-
-		return
-	}
-
-	if err := domain.ValidateFirstYearAsOrganizer(organizer.FirstYearAsOrganizer); err != nil {
+	if err := validateOrganizerFields(&organizer); err != nil {
 		respondWithBadRequestProblem(c, err.Error())
 
 		return

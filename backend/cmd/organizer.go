@@ -42,8 +42,8 @@ func NewOrganizerImportCmd() *cobra.Command {
 		Short: "Create organizers from a CSV file",
 		Long: "Create organizers from a CSV file (use - to read from stdin).\n\n" +
 			"Required columns: handle, email. Optional columns: realname, phone, slack_handle,\n" +
-			"slack_profile_url, mediawiki_profile_url, pronouns, languages (de|en), demozoo_id,\n" +
-			"first_year_as_organizer.\n\n" +
+			"slack_profile_url, discord_handle, discord_user_id, mediawiki_profile_url, pronouns,\n" +
+			"languages (de|en), demozoo_id, first_year_as_organizer.\n\n" +
 			"If any row is invalid, nothing is imported. Rows whose email already exists are skipped,\n" +
 			"so the same file can be imported again. See doc/organizer-import.md.",
 		Args: cobra.ExactArgs(1),

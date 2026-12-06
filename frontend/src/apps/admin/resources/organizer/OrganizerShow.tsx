@@ -23,7 +23,13 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import EmailIcon from "@mui/icons-material/Email";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import PhoneIcon from "@mui/icons-material/Phone";
-import { DemozooIcon, SlackIcon, MediaWikiIcon } from "./OrganizerIcons";
+import {
+  DemozooIcon,
+  DiscordIcon,
+  SlackIcon,
+  MediaWikiIcon,
+} from "./OrganizerIcons";
+import { DiscordContact } from "./DiscordContact";
 import { OrganizerRecord } from "./organizer.types";
 import { AvatarLightbox } from "./AvatarLightbox";
 import { OrganizerAvatar } from "./OrganizerAvatar";
@@ -254,6 +260,10 @@ const OrganizerShowContent = () => {
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                 <SlackIcon fontSize="small" color="action" />
                 <SlackContact record={record} />
+              </Box>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <DiscordIcon fontSize="small" color="action" />
+                <DiscordContact record={record} />
               </Box>
             </Stack>
           </CardContent>

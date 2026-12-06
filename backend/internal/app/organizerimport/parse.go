@@ -26,6 +26,8 @@ const (
 	importColPhone                = "phone"
 	importColSlackHandle          = "slack_handle"
 	importColSlackProfileURL      = "slack_profile_url"
+	importColDiscordHandle        = "discord_handle"
+	importColDiscordUserID        = "discord_user_id"
 	importColMediaWikiProfileURL  = "mediawiki_profile_url"
 	importColPronouns             = "pronouns"
 	importColLanguages            = "languages"
@@ -43,6 +45,8 @@ var OptionalColumns = []string{
 	importColPhone,
 	importColSlackHandle,
 	importColSlackProfileURL,
+	importColDiscordHandle,
+	importColDiscordUserID,
 	importColMediaWikiProfileURL,
 	importColPronouns,
 	importColLanguages,
@@ -264,6 +268,8 @@ func organizerFromImportRecord(
 		Phone:               get(importColPhone),
 		SlackHandle:         get(importColSlackHandle),
 		SlackProfileURL:     get(importColSlackProfileURL),
+		DiscordHandle:       get(importColDiscordHandle),
+		DiscordUserID:       get(importColDiscordUserID),
 		MediaWikiProfileURL: get(importColMediaWikiProfileURL),
 		Pronouns:            get(importColPronouns),
 		Languages:           parseImportLanguages(get(importColLanguages)),
@@ -286,6 +292,10 @@ func organizerFromImportRecord(
 
 	if err := domain.ValidateOrganizerProfileURLs("", organizer.MediaWikiProfileURL); err != nil {
 		addIssue(importColMediaWikiProfileURL, err.Error())
+	}
+
+	if err := domain.ValidateDiscordUserID(organizer.DiscordUserID); err != nil {
+		addIssue(importColDiscordUserID, err.Error())
 	}
 
 	issues = append(issues, applyImportNumbers(

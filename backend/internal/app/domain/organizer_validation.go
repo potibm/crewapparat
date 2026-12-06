@@ -5,10 +5,16 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"strconv"
 	"time"
 )
 
-var slackProfileURLPattern = regexp.MustCompile(`^https://[a-zA-Z0-9-]+\.slack\.com/team/[A-Za-z0-9]+$`)
+var (
+	slackProfileURLPattern = regexp.MustCompile(`^https://[a-zA-Z0-9-]+\.slack\.com/team/[A-Za-z0-9]+$`)
+	// Discord user IDs are snowflakes: unsigned 64-bit integers, which in
+	// practice are 17 to 20 decimal digits long.
+	discordUserIDPattern = regexp.MustCompile(`^[1-9]\d{16,19}$`)
+)
 
 // ValidateOrganizerProfileURLs checks the optional Slack and MediaWiki profile
 // URLs of an organizer. Empty values are valid.
@@ -43,6 +49,24 @@ func ValidateFirstYearAsOrganizer(year *int) error {
 	currentYear := time.Now().Year()
 	if *year < 1980 || *year > currentYear+1 {
 		return fmt.Errorf("first_year_as_organizer must be between 1980 and %d", currentYear+1)
+	}
+
+	return nil
+}
+
+// ValidateDiscordUserID checks the optional Discord user ID of an organizer.
+// Empty values are valid.
+func ValidateDiscordUserID(id string) error {
+	if id == "" {
+		return nil
+	}
+
+	if !discordUserIDPattern.MatchString(id) {
+		return errors.New("invalid discord_user_id: expected a numeric ID with 17 to 20 digits")
+	}
+
+	if _, err := strconv.ParseUint(id, 10, 64); err != nil {
+		return errors.New("invalid discord_user_id: out of range")
 	}
 
 	return nil

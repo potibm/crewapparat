@@ -17,6 +17,7 @@ import { ImportOrganizersButton } from "./ImportOrganizersButton";
 import { AvatarLightbox } from "./AvatarLightbox";
 import { OrganizerAvatar } from "./OrganizerAvatar";
 import { SlackIcon } from "./OrganizerIcons";
+import { DiscordContactButton } from "./DiscordContact";
 import type { OrganizerRecord } from "./organizer.types";
 import {
   Box,
@@ -191,6 +192,7 @@ const OrganizerListContent = () => {
                     </IconButton>
                   </span>
                 </Tooltip>
+                <DiscordContactButton record={record} />
               </Box>
             )}
           />
