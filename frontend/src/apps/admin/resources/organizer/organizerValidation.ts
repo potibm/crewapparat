@@ -1,4 +1,4 @@
-const DISCORD_USER_ID_PATTERN = /^[1-9][0-9]{16,19}$/;
+const DISCORD_USER_ID_PATTERN = /^[1-9]\d{16,19}$/;
 const UINT64_MAX = 18446744073709551615n;
 
 /**
