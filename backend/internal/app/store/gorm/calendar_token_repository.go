@@ -12,6 +12,8 @@ import (
 	"github.com/potibm/crewapparat/internal/app/repository"
 )
 
+const whereOrganizerID = "organizer_id = ?"
+
 type calendarTokenRepository struct {
 	db *gorm.DB
 }
@@ -28,7 +30,7 @@ func (r *calendarTokenRepository) Replace(ctx context.Context, token *domain.Cal
 	row := fromDomainCalendarToken(token)
 
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("organizer_id = ?", row.OrganizerID).Delete(&dbCalendarToken{}).Error; err != nil {
+		if err := tx.Where(whereOrganizerID, row.OrganizerID).Delete(&dbCalendarToken{}).Error; err != nil {
 			return err
 		}
 
@@ -48,7 +50,7 @@ func (r *calendarTokenRepository) GetByOrganizerID(
 	organizerID uuid.UUID,
 ) (*domain.CalendarToken, error) {
 	var row dbCalendarToken
-	if err := r.db.WithContext(ctx).Where("organizer_id = ?", organizerID).First(&row).Error; err != nil {
+	if err := r.db.WithContext(ctx).Where(whereOrganizerID, organizerID).First(&row).Error; err != nil {
 		return nil, err
 	}
 
@@ -65,7 +67,7 @@ func (r *calendarTokenRepository) GetByHash(ctx context.Context, tokenHash strin
 }
 
 func (r *calendarTokenRepository) Delete(ctx context.Context, organizerID uuid.UUID) error {
-	err := r.db.WithContext(ctx).Where("organizer_id = ?", organizerID).Delete(&dbCalendarToken{}).Error
+	err := r.db.WithContext(ctx).Where(whereOrganizerID, organizerID).Delete(&dbCalendarToken{}).Error
 	if err != nil {
 		return fmt.Errorf("failed to delete calendar token: %w", err)
 	}
@@ -76,7 +78,7 @@ func (r *calendarTokenRepository) Delete(ctx context.Context, organizerID uuid.U
 func (r *calendarTokenRepository) TouchLastUsed(ctx context.Context, organizerID uuid.UUID, at time.Time) error {
 	err := r.db.WithContext(ctx).
 		Model(&dbCalendarToken{}).
-		Where("organizer_id = ?", organizerID).
+		Where(whereOrganizerID, organizerID).
 		Update("last_used_at", at).Error
 	if err != nil {
 		return fmt.Errorf("failed to update calendar token usage: %w", err)
