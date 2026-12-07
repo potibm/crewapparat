@@ -120,7 +120,7 @@ func TestRespondWithOrganizerSaveProblem(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			rec := httptest.NewRecorder()
 			c, _ := gin.CreateTestContext(rec)
-			c.Request = httptest.NewRequest(http.MethodPost, "/api/admin/organizers", nil)
+			c.Request = httptest.NewRequest(http.MethodPost, "/api/admin/organizers", http.NoBody)
 
 			respondWithOrganizerSaveProblem(c, "create", tt.err)
 
