@@ -3,11 +3,16 @@ package hub
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/gin-gonic/gin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"gorm.io/gorm"
 
 	"github.com/potibm/crewapparat/internal/app/domain"
 )
@@ -97,4 +102,29 @@ func TestUpdateOrganizer_EmailOfOtherOrganizerIsConflict(t *testing.T) {
 		"email":  "grace@example.com",
 	})
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
+func TestRespondWithOrganizerSaveProblem(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	tests := []struct {
+		name   string
+		err    error
+		status int
+	}{
+		{"duplicate key is conflict", fmt.Errorf("create: %w", gorm.ErrDuplicatedKey), http.StatusConflict},
+		{"other error is internal", errors.New("disk full"), http.StatusInternalServerError},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(rec)
+			c.Request = httptest.NewRequest(http.MethodPost, "/api/admin/organizers", nil)
+
+			respondWithOrganizerSaveProblem(c, "create", tt.err)
+
+			assert.Equal(t, tt.status, rec.Code)
+		})
+	}
 }
