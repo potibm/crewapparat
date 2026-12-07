@@ -11,11 +11,11 @@ type dbOrganizer struct {
 	AuditModel
 
 	ID                   uuid.UUID `gorm:"primaryKey;type:text;column:id"`
-	OidcSub              *string   `gorm:"uniqueIndex;column:oidc_sub"`
+	OidcSub              *string   `gorm:"column:oidc_sub"` // unique among active rows, see createPartialIndexes
 	Handle               string    `gorm:"index;column:handle"`
 	Slug                 string    `gorm:"column:slug"`
 	Realname             string    `gorm:"column:realname"`
-	Email                string    `gorm:"uniqueIndex;column:email"`
+	Email                string    `gorm:"column:email"` // unique among active rows, see createPartialIndexes
 	Phone                string    `gorm:"column:phone"`
 	SlackHandle          string    `gorm:"column:slack_handle"`
 	SlackProfileURL      string    `gorm:"column:slack_profile_url"`

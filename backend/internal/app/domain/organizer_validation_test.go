@@ -74,3 +74,11 @@ func TestValidateDiscordUserID(t *testing.T) {
 		})
 	}
 }
+
+func TestValidateOrganizerIdentity(t *testing.T) {
+	assert.NoError(t, ValidateOrganizerIdentity("Ada", "ada@example.com"))
+	assert.EqualError(t, ValidateOrganizerIdentity(" ", "ada@example.com"), "handle is required")
+	assert.EqualError(t, ValidateOrganizerIdentity("Ada", ""), "email is required")
+	assert.Error(t, ValidateOrganizerIdentity("Ada", "not-an-email"))
+	assert.Error(t, ValidateOrganizerIdentity("Ada", "Ada <ada@example.com>"))
+}
