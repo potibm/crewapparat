@@ -18,6 +18,7 @@ import { Box, Link, Stack } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
 import { AvatarCropInput } from "./AvatarCropInput";
+import { CalendarLinkSection } from "./CalendarLinkSection";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { ParticipationSection } from "./ParticipationSection";
 import { validateDiscordUserId } from "./organizerValidation";
@@ -242,6 +243,7 @@ const OrganizerEditForm = () => {
               organizerId={record.id}
               activeYear={activeYear}
             />
+            {record.id === identity?.id && <CalendarLinkSection />}
           </FormTab>
         )}
       </TabbedForm>

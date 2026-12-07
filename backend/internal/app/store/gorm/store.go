@@ -37,6 +37,7 @@ var allModels = []interface{}{
 	&dbCodeOfConductAcceptance{},
 	&dbTimetableEvent{},
 	&dbShiftPlan{},
+	&dbCalendarToken{},
 }
 
 var joinTables = []interface{}{

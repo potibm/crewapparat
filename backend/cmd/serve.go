@@ -101,6 +101,7 @@ func NewServeCmd() *cobra.Command {
 				CodeOfConductRepo:  dbStore.NewCodeOfConductRepository(),
 				AcceptanceRepo:     dbStore.NewCodeOfConductAcceptanceRepository(),
 				ShiftPlanRepo:      dbStore.NewShiftPlanRepository(),
+				CalendarTokenRepo:  dbStore.NewCalendarTokenRepository(),
 				DemozooSceners:     demozooSceners,
 				Mailer:             initializer.InitializeMailer(mailerConfigValue(Cfg.Mailer)),
 				AdminRecipients:    Cfg.Mailer.AdminRecipients,
@@ -114,6 +115,9 @@ func NewServeCmd() *cobra.Command {
 				admin.GET("/me", server.GetMe)
 				admin.POST("/me/link", server.LinkMe)
 				admin.POST("/me/code-of-conduct/accept", server.AcceptCodeOfConduct)
+				admin.GET("/me/calendar", server.GetMyCalendar)
+				admin.POST("/me/calendar", server.CreateMyCalendar)
+				admin.DELETE("/me/calendar", server.DeleteMyCalendar)
 
 				// Organizers
 				admin.GET("/organizers", server.ListOrganizers)
