@@ -81,9 +81,7 @@ export const ParticipationReminder = () => {
         )
       }
     >
-      {onParticipationTab
-        ? `Please let us know below whether you join ${activeYear}.`
-        : `You have not told us yet whether you join ${activeYear}.`}
+      {`Do you join ${activeYear}? Please set your participation status to Confirmed or Declined.`}
     </Alert>
   );
 };

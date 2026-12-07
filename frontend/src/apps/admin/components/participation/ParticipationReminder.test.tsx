@@ -56,7 +56,7 @@ describe("ParticipationReminder", () => {
 
     expect(
       await screen.findByText(
-        "You have not told us yet whether you join 2026.",
+        "Do you join 2026? Please set your participation status to Confirmed or Declined.",
       ),
     ).toBeTruthy();
     expect(
@@ -83,7 +83,7 @@ describe("ParticipationReminder", () => {
 
     expect(
       await screen.findByText(
-        "Please let us know below whether you join 2026.",
+        "Do you join 2026? Please set your participation status to Confirmed or Declined.",
       ),
     ).toBeTruthy();
     expect(screen.queryByRole("link")).toBeNull();
