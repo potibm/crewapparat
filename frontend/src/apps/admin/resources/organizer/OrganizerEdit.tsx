@@ -7,8 +7,6 @@ import {
   AutocompleteArrayInput,
   AutocompleteInput,
   NumberInput,
-  ImageInput,
-  ImageField,
   useEditContext,
   useGetIdentity,
   usePermissions,
@@ -19,6 +17,7 @@ import {
 import { Box, Link, Stack } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
+import { AvatarCropInput } from "./AvatarCropInput";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { ParticipationSection } from "./ParticipationSection";
 import { validateDiscordUserId } from "./organizerValidation";
@@ -233,14 +232,7 @@ const OrganizerEditForm = () => {
 
         <FormTab label="Avatar">
           <Stack spacing={2}>
-            <ImageInput
-              source="media_upload"
-              accept={{ "image/*": [".png", ".jpg", ".jpeg"] }}
-              label="Avatar"
-              placeholder={<p>Drag image here or click to upload</p>}
-            >
-              <ImageField source="src" title="title" />
-            </ImageInput>
+            <AvatarCropInput source="media_upload" />
           </Stack>
         </FormTab>
 

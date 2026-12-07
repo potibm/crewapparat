@@ -4,12 +4,11 @@ import {
   SimpleForm,
   TextInput,
   NumberInput,
-  ImageInput,
-  ImageField,
   AutocompleteInput,
   AutocompleteArrayInput,
 } from "react-admin";
 import { useAppConfig } from "@core/config/useConfig";
+import { AvatarCropInput } from "./AvatarCropInput";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { validateDiscordUserId } from "./organizerValidation";
 
@@ -102,14 +101,7 @@ const OrganizerCreate = () => {
           translateChoice={false}
           autoSelect
         />
-        <ImageInput
-          source="media_upload"
-          accept={{ "image/*": [".png", ".jpg", ".jpeg"] }}
-          label="Avatar"
-          placeholder={<p>Drag image here or click to upload</p>}
-        >
-          <ImageField source="src" title="title" />
-        </ImageInput>
+        <AvatarCropInput source="media_upload" />
         <TextInput
           source="slack_profile_url"
           validate={validateSlackProfileUrl}
