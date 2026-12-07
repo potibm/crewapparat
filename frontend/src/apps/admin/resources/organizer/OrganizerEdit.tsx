@@ -21,7 +21,11 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { ParticipationSection } from "./ParticipationSection";
-import { validateDiscordUserId } from "./organizerValidation";
+import {
+  validateDiscordUserId,
+  validateEmail,
+  validateHandle,
+} from "./organizerValidation";
 
 const validateSlackProfileUrl = (value?: string) =>
   value && !/^https:\/\/[a-z0-9-]+\.slack\.com\/team\/[A-Za-z0-9]+$/.test(value)
@@ -92,7 +96,7 @@ const OrganizerEditForm = () => {
       >
         <FormTab label="Profile">
           <Stack spacing={2}>
-            <TextInput source="handle" />
+            <TextInput source="handle" validate={validateHandle} />
             <TextInput source="realname" />
             <AutocompleteInput
               source="pronouns"
@@ -138,7 +142,7 @@ const OrganizerEditForm = () => {
 
         <FormTab label="Contact">
           <Stack spacing={2}>
-            <TextInput source="email" />
+            <TextInput source="email" type="email" validate={validateEmail} />
             <TextInput source="phone" />
             <TextInput
               source="slack_handle"

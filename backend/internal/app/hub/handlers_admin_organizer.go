@@ -268,6 +268,10 @@ func parseOrganizerFromMultipart(c *gin.Context) (domain.Organizer, error) {
 // validateOrganizerFields runs the field validations shared by create and
 // update.
 func validateOrganizerFields(organizer *domain.Organizer) error {
+	if err := domain.ValidateOrganizerIdentity(organizer.Handle, organizer.Email); err != nil {
+		return err
+	}
+
 	err := domain.ValidateOrganizerProfileURLs(organizer.SlackProfileURL, organizer.MediaWikiProfileURL)
 	if err != nil {
 		return err

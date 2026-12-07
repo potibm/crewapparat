@@ -3,9 +3,11 @@ package domain
 import (
 	"errors"
 	"fmt"
+	"net/mail"
 	"net/url"
 	"regexp"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -15,6 +17,24 @@ var (
 	// practice are 17 to 20 decimal digits long.
 	discordUserIDPattern = regexp.MustCompile(`^[1-9]\d{16,19}$`)
 )
+
+// ValidateOrganizerIdentity checks the required fields of an organizer: the
+// handle and a valid, bare email address.
+func ValidateOrganizerIdentity(handle, email string) error {
+	if strings.TrimSpace(handle) == "" {
+		return errors.New("handle is required")
+	}
+
+	if strings.TrimSpace(email) == "" {
+		return errors.New("email is required")
+	}
+
+	if addr, err := mail.ParseAddress(email); err != nil || addr.Address != email {
+		return errors.New("invalid email: expected an address like name@example.com")
+	}
+
+	return nil
+}
 
 // ValidateOrganizerProfileURLs checks the optional Slack and MediaWiki profile
 // URLs of an organizer. Empty values are valid.
