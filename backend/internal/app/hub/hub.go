@@ -43,6 +43,7 @@ type Config struct {
 	CodeOfConductRepo  repository.CodeOfConductRepository
 	AcceptanceRepo     repository.CodeOfConductAcceptanceRepository
 	ShiftPlanRepo      repository.ShiftPlanRepository
+	CalendarTokenRepo  repository.CalendarTokenRepository
 
 	DemozooSceners []demozoo.Scener
 
@@ -70,6 +71,7 @@ type Server struct {
 	codeOfConductRepo  repository.CodeOfConductRepository
 	acceptanceRepo     repository.CodeOfConductAcceptanceRepository
 	shiftPlanRepo      repository.ShiftPlanRepository
+	calendarTokenRepo  repository.CalendarTokenRepository
 
 	demozooSceners []demozoo.Scener
 
@@ -99,6 +101,7 @@ func NewServer(cfg Config) (*Server, error) {
 		codeOfConductRepo:   cfg.CodeOfConductRepo,
 		acceptanceRepo:      cfg.AcceptanceRepo,
 		shiftPlanRepo:       cfg.ShiftPlanRepo,
+		calendarTokenRepo:   cfg.CalendarTokenRepo,
 		demozooSceners:      cfg.DemozooSceners,
 		mailer:              cfg.Mailer,
 		adminRecipients:     cfg.AdminRecipients,
@@ -197,11 +200,7 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 	api := r.Group("/api")
 	api.GET("/config", s.handleGetPublicConfig)
 
-	// Public invite endpoints (magic link), no auth required.
-	if s.inviteRepo != nil {
-		api.GET("/invites/:token", s.GetPublicInvite)
-		api.POST("/invites/:token/submit", s.SubmitPublicInvite)
-	}
+	s.registerPublicRoutes(api)
 
 	// Admin group: protected by the auth middleware as soon as `auth.type: oidc`
 	// is set. Domain routes hook in via RegisterAdminRoutes.
@@ -259,6 +258,21 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 	})
 
 	return r, nil
+}
+
+// registerPublicRoutes attaches the endpoints that need no login.
+func (s *Server) registerPublicRoutes(api *gin.RouterGroup) {
+	// Public invite endpoints (magic link), no auth required.
+	if s.inviteRepo != nil {
+		api.GET("/invites/:token", s.GetPublicInvite)
+		api.POST("/invites/:token/submit", s.SubmitPublicInvite)
+	}
+
+	// Personal shift calendar feed; the secret token in the URL is the
+	// credential, since calendar apps cannot log in via OIDC.
+	if s.calendarTokenRepo != nil && s.eventYearRepo != nil && s.shiftPlanRepo != nil {
+		api.GET("/calendar/:file", s.GetShiftCalendar)
+	}
 }
 
 func (s *Server) registerCorsMiddleware(r *gin.Engine) {

@@ -7,6 +7,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 | Package                                                                        | License                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | github.com/MicahParks/keyfunc/v2                                               | [Apache-2.0](https://github.com/MicahParks/keyfunc/blob/v2.1.0/LICENSE)                                                                                                                           |
+| github.com/arran4/golang-ical                                                  | [Apache-2.0](https://github.com/arran4/golang-ical/blob/v0.3.8/LICENSE)                                                                                                                           |
 | github.com/aws/aws-sdk-go-v2                                                   | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/v1.47.1/LICENSE.txt)                                                                                                                       |
 | github.com/aws/aws-sdk-go-v2/internal/configsources                            | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/internal/configsources/v1.5.4/internal/configsources/LICENSE.txt)                                                                          |
 | github.com/aws/aws-sdk-go-v2/internal/endpoints/v2                             | [Apache-2.0](https://github.com/aws/aws-sdk-go-v2/blob/internal/endpoints/v2.8.4/internal/endpoints/v2/LICENSE.txt)                                                                               |
@@ -528,6 +529,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 | natural-compare@1.4.0                                     | [MIT](https://github.com/litejs/natural-compare-lite)                        |
 | node-polyglot@2.6.0                                       | [BSD-2-Clause](https://github.com/airbnb/polyglot.js)                        |
 | node-releases@2.0.38                                      | [MIT](https://github.com/chicoxyzzy/node-releases)                           |
+| normalize-wheel@1.0.1                                     | [BSD-3-Clause](https://github.com/basilfx/normalize-wheel)                   |
 | nth-check@2.1.1                                           | [BSD-2-Clause](https://github.com/fb55/nth-check)                            |
 | object-assign@4.1.1                                       | [MIT](https://github.com/sindresorhus/object-assign)                         |
 | object-keys@1.1.1                                         | [MIT](https://github.com/ljharb/object-keys)                                 |
@@ -568,6 +570,7 @@ This project is licensed under MIT. Below are the licenses of the dependencies u
 | react-admin@5.15.3                                        | [MIT](https://github.com/marmelab/react-admin)                               |
 | react-dom@19.3.0                                          | [MIT](https://github.com/react/react)                                        |
 | react-dropzone@14.4.1                                     | [MIT](https://github.com/react-dropzone/react-dropzone)                      |
+| react-easy-crop@6.2.5                                     | [MIT](https://github.com/ValentinH/react-easy-crop)                          |
 | react-error-boundary@4.1.2                                | [MIT](https://github.com/bvaughn/react-error-boundary)                       |
 | react-hook-form@7.76.1                                    | [MIT](https://github.com/react-hook-form/react-hook-form)                    |
 | react-hotkeys-hook@5.3.3                                  | [MIT](https://github.com/JohannesKlauss/react-keymap-hook)                   |

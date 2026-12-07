@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDataProvider, useGetList, useNotify } from "react-admin";
 import {
+  Alert,
   Autocomplete,
   Box,
   Button,
@@ -23,6 +24,10 @@ import { useAppConfig } from "@core/config/useConfig";
 import type { ParticipationRecord } from "../participation/participation.types";
 import { ShiftSchedule } from "./ShiftSchedule";
 import { parseShiftStart } from "./shiftSchedule.logic";
+import {
+  buildParticipationPrefill,
+  findPreviousParticipation,
+} from "./participationPrefill.logic";
 
 interface ParticipationSectionProps {
   organizerId?: string;
@@ -77,6 +82,17 @@ export const ParticipationSection = ({
     pagination: { page: 1, perPage: 100 },
   });
 
+  // All participations of this organizer, to prefill a new participation
+  // with the T-shirt size and teams of the previous year.
+  const { data: organizerParticipations } = useGetList(
+    "participations",
+    {
+      pagination: { page: 1, perPage: 100 },
+      filter: { organizer_id: organizerId },
+    },
+    { enabled: !!organizerId && !!activeYear },
+  );
+
   const teamChoices = ((teams ?? []) as TeamChoice[])
     .filter((t) => t.active !== false)
     .map((t) => ({
@@ -116,6 +132,24 @@ export const ParticipationSection = ({
   );
 
   const showShifts = shiftTeamIds.size > 0;
+
+  const prefill = useMemo(
+    () =>
+      participation || !activeYear
+        ? undefined
+        : buildParticipationPrefill(
+            findPreviousParticipation(
+              (organizerParticipations ?? []) as ParticipationRecord[],
+              activeYear,
+            ),
+            new Set(
+              ((teams ?? []) as TeamChoice[])
+                .filter((t) => t.active !== false)
+                .map((t) => t.id),
+            ),
+          ),
+    [participation, activeYear, organizerParticipations, teams],
+  );
 
   const effectiveShiftStart =
     config.event.shift.start ||
@@ -215,10 +249,10 @@ export const ParticipationSection = ({
   useEffect(() => {
     if (!participation) {
       setPartStatus("pending");
-      setPartTShirt("");
+      setPartTShirt(prefill?.tShirtSize ?? "");
       setPartAdditionalPaid(false);
       setPartConsent(false);
-      setPartTeams([]);
+      setPartTeams(prefill?.teamIds ?? []);
       setPreferredPartners([]);
       setShiftPreferredTimes([]);
       setShiftUnavailableTimes([]);
@@ -234,7 +268,7 @@ export const ParticipationSection = ({
     setPreferredPartners(participation.shift_preferred_partner ?? []);
     setShiftPreferredTimes(participation.shift_preferred_times ?? []);
     setShiftUnavailableTimes(participation.shift_unavailable_times ?? []);
-  }, [participation]);
+  }, [participation, prefill]);
   /* eslint-enable @eslint-react/set-state-in-effect */
 
   const handleSaveParticipation = async () => {
@@ -280,6 +314,12 @@ export const ParticipationSection = ({
       <CardHeader title={`Participation (${activeYear})`} />
       <CardContent>
         <Stack spacing={2}>
+          {prefill && (
+            <Alert severity="info">
+              T-shirt size and teams are prefilled from {prefill.fromYear}.
+              Please check them and save.
+            </Alert>
+          )}
           <FormControl fullWidth size="small">
             <InputLabel>Status</InputLabel>
             <Select

@@ -7,8 +7,6 @@ import {
   AutocompleteArrayInput,
   AutocompleteInput,
   NumberInput,
-  ImageInput,
-  ImageField,
   useEditContext,
   useGetIdentity,
   usePermissions,
@@ -19,6 +17,9 @@ import {
 import { Box, Link, Stack } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
+import { PARTICIPATION_TAB_PATH } from "../../components/participation/participationReminder.logic";
+import { AvatarCropInput } from "./AvatarCropInput";
+import { CalendarLinkSection } from "./CalendarLinkSection";
 import { DemozooScenerInput } from "./DemozooScenerInput";
 import { ParticipationSection } from "./ParticipationSection";
 import {
@@ -237,23 +238,17 @@ const OrganizerEditForm = () => {
 
         <FormTab label="Avatar">
           <Stack spacing={2}>
-            <ImageInput
-              source="media_upload"
-              accept={{ "image/*": [".png", ".jpg", ".jpeg"] }}
-              label="Avatar"
-              placeholder={<p>Drag image here or click to upload</p>}
-            >
-              <ImageField source="src" title="title" />
-            </ImageInput>
+            <AvatarCropInput source="media_upload" />
           </Stack>
         </FormTab>
 
         {activeYear && record?.id && (
-          <FormTab label="Participation">
+          <FormTab label="Participation" path={PARTICIPATION_TAB_PATH}>
             <ParticipationSection
               organizerId={record.id}
               activeYear={activeYear}
             />
+            {record.id === identity?.id && <CalendarLinkSection />}
           </FormTab>
         )}
       </TabbedForm>

@@ -15,6 +15,7 @@ import { useAppConfig } from "@core/config/useConfig";
 import { useMyCodeOfConduct } from "../components/code-of-conduct/useMyCodeOfConduct";
 import { CodeOfConductAcceptance } from "../components/code-of-conduct/CodeOfConductAcceptance";
 import { MissingOrganizer } from "../components/auth/MissingOrganizer";
+import { ParticipationReminder } from "../components/participation/ParticipationReminder";
 
 const MyUserMenu = () => (
   <UserMenu>
@@ -106,5 +107,10 @@ export const MyLayout = (props: LayoutProps) => {
     );
   }
 
-  return <Layout {...props} appBar={MyAppBar} menu={MyMenu} />;
+  return (
+    <Layout {...props} appBar={MyAppBar} menu={MyMenu}>
+      <ParticipationReminder />
+      {props.children}
+    </Layout>
+  );
 };
