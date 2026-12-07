@@ -105,9 +105,14 @@ func importRow(
 	organizer := &row.Organizer
 	result := RowResult{Line: row.Line, Handle: organizer.Handle, Email: organizer.Email}
 
-	_, err := organizers.GetByEmail(ctx, organizer.Email)
+	_, deleted, err := organizers.GetByEmailIncludingDeleted(ctx, organizer.Email)
 
 	switch {
+	case err == nil && deleted:
+		result.Status = StatusSkipped
+		result.Message = "a deleted organizer with this email exists"
+
+		return result
 	case err == nil:
 		result.Status = StatusSkipped
 		result.Message = "an organizer with this email already exists"
@@ -157,12 +162,14 @@ func uniqueSlug(ctx context.Context, organizers repository.OrganizerRepository, 
 	slug := base
 
 	for i := 2; ; i++ {
-		if _, err := organizers.GetBySlug(ctx, slug); err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return slug, nil
-			}
-
+		// Soft-deleted organizers still hold their slug in the unique index.
+		taken, err := organizers.IsSlugTaken(ctx, slug)
+		if err != nil {
 			return "", err
+		}
+
+		if !taken {
+			return slug, nil
 		}
 
 		slug = base + "-" + strconv.Itoa(i)

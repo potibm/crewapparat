@@ -107,16 +107,72 @@ func (s *Server) uniqueOrganizerSlug(ctx context.Context, handle string) (string
 	slug := base
 
 	for i := 2; ; i++ {
-		if _, err := s.organizerRepo.GetBySlug(ctx, slug); err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return slug, nil
-			}
-
+		// Soft-deleted organizers keep their slug in the unique index, so they
+		// have to be taken into account here as well.
+		taken, err := s.organizerRepo.IsSlugTaken(ctx, slug)
+		if err != nil {
 			return "", err
+		}
+
+		if !taken {
+			return slug, nil
 		}
 
 		slug = base + "-" + strconv.Itoa(i)
 	}
+}
+
+// respondIfOrganizerEmailTaken answers with 409 Conflict and returns true when
+// another organizer, a soft-deleted one included, already uses the email
+// address. selfID is the organizer being updated (uuid.Nil on create).
+func (s *Server) respondIfOrganizerEmailTaken(c *gin.Context, email string, selfID uuid.UUID) bool {
+	if email == "" {
+		return false
+	}
+
+	existing, deleted, err := s.organizerRepo.GetByEmailIncludingDeleted(c.Request.Context(), email)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return false
+		}
+
+		respondWithInternalServerProblem(c, "Failed to check email: "+err.Error())
+
+		return true
+	}
+
+	if existing.ID == selfID {
+		return false
+	}
+
+	if deleted {
+		respondWithConflictProblem(c, fmt.Sprintf(
+			"The email address %s belongs to the deleted organizer %q. Use a different email address.",
+			email, existing.Handle,
+		))
+
+		return true
+	}
+
+	respondWithConflictProblem(c, fmt.Sprintf(
+		"An organizer with the email address %s already exists (%q).",
+		email, existing.Handle,
+	))
+
+	return true
+}
+
+// respondWithOrganizerSaveProblem maps repository errors from create/update to
+// a problem response. Unique constraint violations that slipped past the
+// explicit checks (e.g. concurrent requests) become a 409 instead of a 500.
+func respondWithOrganizerSaveProblem(c *gin.Context, action string, err error) {
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		respondWithConflictProblem(c, organizerDuplicate)
+
+		return
+	}
+
+	respondWithInternalServerProblem(c, "Failed to "+action+" organizer: "+err.Error())
 }
 
 // canEditOrganizer allows admins and the organizer themselves to edit a
@@ -271,6 +327,10 @@ func (s *Server) CreateOrganizer(c *gin.Context) {
 		return
 	}
 
+	if s.respondIfOrganizerEmailTaken(c, organizer.Email, uuid.Nil) {
+		return
+	}
+
 	if organizer.Slug == "" {
 		slug, err := s.uniqueOrganizerSlug(c.Request.Context(), organizer.Handle)
 		if err != nil {
@@ -283,7 +343,7 @@ func (s *Server) CreateOrganizer(c *gin.Context) {
 	}
 
 	if err := s.organizerRepo.Create(c.Request.Context(), &organizer); err != nil {
-		respondWithInternalServerProblem(c, "Failed to create organizer: "+err.Error())
+		respondWithOrganizerSaveProblem(c, "create", err)
 
 		return
 	}
@@ -382,6 +442,10 @@ func (s *Server) UpdateOrganizer(c *gin.Context) {
 		return
 	}
 
+	if s.respondIfOrganizerEmailTaken(c, organizer.Email, id) {
+		return
+	}
+
 	if err := s.organizerRepo.Update(c.Request.Context(), &organizer); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			respondWithNotFoundProblem(c, organizerNotFound)
@@ -389,7 +453,7 @@ func (s *Server) UpdateOrganizer(c *gin.Context) {
 			return
 		}
 
-		respondWithInternalServerProblem(c, "Failed to update organizer: "+err.Error())
+		respondWithOrganizerSaveProblem(c, "update", err)
 
 		return
 	}

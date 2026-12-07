@@ -45,4 +45,11 @@ type OrganizerRepository interface {
 	GetByEmail(ctx context.Context, email string) (*domain.Organizer, error)
 	// GetBySlug finds an organizer by its immutable slug.
 	GetBySlug(ctx context.Context, slug string) (*domain.Organizer, error)
+	// GetByEmailIncludingDeleted finds an organizer by email address, also
+	// considering soft-deleted ones. deleted reports whether the match is
+	// soft-deleted. Returns gorm.ErrRecordNotFound when no row has the email.
+	GetByEmailIncludingDeleted(ctx context.Context, email string) (organizer *domain.Organizer, deleted bool, err error)
+	// IsSlugTaken reports whether any organizer, soft-deleted ones included,
+	// already uses the slug. The unique index on slug covers deleted rows too.
+	IsSlugTaken(ctx context.Context, slug string) (bool, error)
 }

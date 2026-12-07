@@ -39,7 +39,7 @@ func (r *organizerRepository) Create(ctx context.Context, organizer *domain.Orga
 	dbObj := fromDomainOrganizer(organizer)
 
 	if err := r.db.WithContext(ctx).Create(dbObj).Error; err != nil {
-		return fmt.Errorf("failed to create organizer: %w", err)
+		return fmt.Errorf("failed to create organizer: %w", r.translate(err))
 	}
 
 	organizer.ID = dbObj.ID
@@ -59,7 +59,7 @@ func (r *organizerRepository) Update(ctx context.Context, organizer *domain.Orga
 	updated.DeletedAt = existing.DeletedAt
 
 	if err := r.db.WithContext(ctx).Save(updated).Error; err != nil {
-		return fmt.Errorf("failed to update organizer %s: %w", organizer.ID, err)
+		return fmt.Errorf("failed to update organizer %s: %w", organizer.ID, r.translate(err))
 	}
 
 	return nil
@@ -186,6 +186,55 @@ func (r *organizerRepository) GetBySlug(ctx context.Context, slug string) (*doma
 	}
 
 	return toDomainOrganizer(&dbRow), nil
+}
+
+func (r *organizerRepository) GetByEmailIncludingDeleted(
+	ctx context.Context,
+	email string,
+) (*domain.Organizer, bool, error) {
+	var dbRow dbOrganizer
+
+	err := r.db.WithContext(ctx).
+		Unscoped().
+		Where(whereEmail, email).
+		First(&dbRow).Error
+	if err != nil {
+		return nil, false, err
+	}
+
+	return toDomainOrganizer(&dbRow), dbRow.DeletedAt.Valid, nil
+}
+
+func (r *organizerRepository) IsSlugTaken(ctx context.Context, slug string) (bool, error) {
+	var count int64
+
+	err := r.db.WithContext(ctx).
+		Unscoped().
+		Model(&dbOrganizer{}).
+		Where("slug = ?", slug).
+		Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
+}
+
+// translate maps driver specific errors such as unique constraint violations
+// to the generic gorm errors (gorm.ErrDuplicatedKey) so callers can react to
+// them without knowing the database driver.
+func (r *organizerRepository) translate(err error) error {
+	translator, ok := r.db.Dialector.(gorm.ErrorTranslator)
+	if !ok {
+		return err
+	}
+
+	translated := translator.Translate(err)
+	if translated == err {
+		return err
+	}
+
+	return fmt.Errorf("%w: %w", translated, err)
 }
 
 func (r *organizerRepository) applyFilters(
