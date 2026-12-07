@@ -20,6 +20,7 @@ import (
 type calendarTestEnv struct {
 	router    *gin.Engine
 	organizer *domain.Organizer
+	store     *store.Store
 }
 
 func newCalendarTestEnv(t *testing.T, shiftStart string) *calendarTestEnv {
@@ -77,7 +78,7 @@ func newCalendarTestEnv(t *testing.T, shiftStart string) *calendarTestEnv {
 	admin.POST("/me/calendar", server.CreateMyCalendar)
 	admin.DELETE("/me/calendar", server.DeleteMyCalendar)
 
-	return &calendarTestEnv{router: r, organizer: organizer}
+	return &calendarTestEnv{router: r, organizer: organizer, store: st}
 }
 
 func (e *calendarTestEnv) do(t *testing.T, method, path string) *httptest.ResponseRecorder {
@@ -166,4 +167,70 @@ func TestShiftCalendarWithoutShiftStartIsEmpty(t *testing.T) {
 	feed := env.do(t, http.MethodGet, env.createLink(t))
 	require.Equal(t, http.StatusOK, feed.Code)
 	assert.NotContains(t, feed.Body.String(), "BEGIN:VEVENT")
+}
+
+func TestMyCalendarWithoutOrganizer(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	st, err := store.NewSqliteInMemoryStore()
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = st.Close() })
+	require.NoError(t, st.PurgeAll())
+
+	server, err := NewServer(Config{
+		OrganizerRepo:     st.NewOrganizerRepository(),
+		CalendarTokenRepo: st.NewCalendarTokenRepository(),
+	})
+	require.NoError(t, err)
+
+	anonymous := gin.New()
+	anonymous.GET("/me/calendar", server.GetMyCalendar)
+	anonymous.POST("/me/calendar", server.CreateMyCalendar)
+	anonymous.DELETE("/me/calendar", server.DeleteMyCalendar)
+
+	unknown := gin.New()
+	unknown.Use(func(c *gin.Context) {
+		c.Set("userID", "unknown-sub")
+		c.Next()
+	})
+	unknown.GET("/me/calendar", server.GetMyCalendar)
+	unknown.POST("/me/calendar", server.CreateMyCalendar)
+	unknown.DELETE("/me/calendar", server.DeleteMyCalendar)
+
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodDelete} {
+		w := httptest.NewRecorder()
+		req, _ := http.NewRequest(method, "/me/calendar", http.NoBody)
+		anonymous.ServeHTTP(w, req)
+		assert.Equal(t, http.StatusUnauthorized, w.Code, method)
+
+		w = httptest.NewRecorder()
+		req, _ = http.NewRequest(method, "/me/calendar", http.NoBody)
+		unknown.ServeHTTP(w, req)
+		assert.Equal(t, http.StatusNotFound, w.Code, method)
+	}
+}
+
+func TestShiftCalendarDatabaseErrors(t *testing.T) {
+	env := newCalendarTestEnv(t, "2026-08-07T16:00:00+02:00")
+	path := env.createLink(t)
+
+	require.NoError(t, env.store.Close())
+
+	assert.Equal(t, http.StatusInternalServerError, env.do(t, http.MethodGet, path).Code)
+	assert.Equal(t, http.StatusInternalServerError, env.do(t, http.MethodGet, "/api/admin/me/calendar").Code)
+	assert.Equal(t, http.StatusInternalServerError, env.do(t, http.MethodPost, "/api/admin/me/calendar").Code)
+	assert.Equal(t, http.StatusInternalServerError, env.do(t, http.MethodDelete, "/api/admin/me/calendar").Code)
+}
+
+func TestShiftCalendarMainOrganizerDuty(t *testing.T) {
+	assert.Equal(t, "Main organizer duty", shiftRoleMainOrganizer.summary())
+	assert.Equal(t, "Infodesk shift", shiftRoleInfodesk.summary())
+}
+
+func TestCalendarHostFallback(t *testing.T) {
+	server, err := NewServer(Config{})
+	require.NoError(t, err)
+
+	assert.Equal(t, "crewapparat", server.calendarHost())
+	assert.Equal(t, "Crewapparat shifts", server.shiftCalendarName(""))
 }
