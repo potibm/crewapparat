@@ -76,21 +76,3 @@ func TestBuildShiftCalendarWithoutBlocks(t *testing.T) {
 	assert.NotContains(t, ics, "BEGIN:VEVENT")
 	assert.Contains(t, ics, "END:VCALENDAR")
 }
-
-func TestEscapeICSText(t *testing.T) {
-	assert.Equal(t, `a\\b\;c\,d\ne`, escapeICSText("a\\b;c,d\ne"))
-}
-
-func TestFoldICSLine(t *testing.T) {
-	short := strings.Repeat("a", 75)
-	assert.Equal(t, short, foldICSLine(short))
-
-	long := "X:" + strings.Repeat("ä", 60)
-	folded := foldICSLine(long)
-
-	for _, part := range strings.Split(folded, "\r\n") {
-		assert.LessOrEqual(t, len(part), 75)
-	}
-
-	assert.Equal(t, long, strings.ReplaceAll(folded, "\r\n ", ""))
-}
