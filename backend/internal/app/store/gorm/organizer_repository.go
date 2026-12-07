@@ -188,23 +188,6 @@ func (r *organizerRepository) GetBySlug(ctx context.Context, slug string) (*doma
 	return toDomainOrganizer(&dbRow), nil
 }
 
-func (r *organizerRepository) GetByEmailIncludingDeleted(
-	ctx context.Context,
-	email string,
-) (*domain.Organizer, bool, error) {
-	var dbRow dbOrganizer
-
-	err := r.db.WithContext(ctx).
-		Unscoped().
-		Where(whereEmail, email).
-		First(&dbRow).Error
-	if err != nil {
-		return nil, false, err
-	}
-
-	return toDomainOrganizer(&dbRow), dbRow.DeletedAt.Valid, nil
-}
-
 func (r *organizerRepository) IsSlugTaken(ctx context.Context, slug string) (bool, error) {
 	var count int64
 

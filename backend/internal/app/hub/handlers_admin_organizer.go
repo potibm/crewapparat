@@ -123,14 +123,11 @@ func (s *Server) uniqueOrganizerSlug(ctx context.Context, handle string) (string
 }
 
 // respondIfOrganizerEmailTaken answers with 409 Conflict and returns true when
-// another organizer, a soft-deleted one included, already uses the email
-// address. selfID is the organizer being updated (uuid.Nil on create).
+// another active organizer already uses the email address. Soft-deleted
+// organizers do not block it. selfID is the organizer being updated (uuid.Nil
+// on create).
 func (s *Server) respondIfOrganizerEmailTaken(c *gin.Context, email string, selfID uuid.UUID) bool {
-	if email == "" {
-		return false
-	}
-
-	existing, deleted, err := s.organizerRepo.GetByEmailIncludingDeleted(c.Request.Context(), email)
+	existing, err := s.organizerRepo.GetByEmail(c.Request.Context(), email)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return false
@@ -143,15 +140,6 @@ func (s *Server) respondIfOrganizerEmailTaken(c *gin.Context, email string, self
 
 	if existing.ID == selfID {
 		return false
-	}
-
-	if deleted {
-		respondWithConflictProblem(c, fmt.Sprintf(
-			"The email address %s belongs to the deleted organizer %q. Use a different email address.",
-			email, existing.Handle,
-		))
-
-		return true
 	}
 
 	respondWithConflictProblem(c, fmt.Sprintf(

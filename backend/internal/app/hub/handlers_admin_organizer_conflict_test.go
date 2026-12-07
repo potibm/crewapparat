@@ -43,7 +43,7 @@ func TestCreateOrganizer_DuplicateEmailIsConflict(t *testing.T) {
 	assert.Contains(t, problem.Detail, "Ada")
 }
 
-func TestCreateOrganizer_EmailOfDeletedOrganizerIsConflict(t *testing.T) {
+func TestCreateOrganizer_ReusesEmailOfDeletedOrganizer(t *testing.T) {
 	r, st := newOrganizerTestRouter(t)
 	repo := st.NewOrganizerRepository()
 
@@ -55,10 +55,12 @@ func TestCreateOrganizer_EmailOfDeletedOrganizerIsConflict(t *testing.T) {
 		"handle": "Ada",
 		"email":  "ada@example.com",
 	})
-	require.Equal(t, http.StatusConflict, rec.Code, rec.Body.String())
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 
-	problem := decodeProblem(t, rec.Body.Bytes())
-	assert.Contains(t, problem.Detail, "deleted organizer")
+	var created domain.Organizer
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &created))
+	assert.NotEqual(t, existing.ID, created.ID)
+	assert.Equal(t, "ada-2", created.Slug)
 }
 
 func TestCreateOrganizer_SkipsSlugOfDeletedOrganizer(t *testing.T) {

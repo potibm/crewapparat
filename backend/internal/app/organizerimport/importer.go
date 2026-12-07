@@ -105,14 +105,9 @@ func importRow(
 	organizer := &row.Organizer
 	result := RowResult{Line: row.Line, Handle: organizer.Handle, Email: organizer.Email}
 
-	_, deleted, err := organizers.GetByEmailIncludingDeleted(ctx, organizer.Email)
+	_, err := organizers.GetByEmail(ctx, organizer.Email)
 
 	switch {
-	case err == nil && deleted:
-		result.Status = StatusSkipped
-		result.Message = "a deleted organizer with this email exists"
-
-		return result
 	case err == nil:
 		result.Status = StatusSkipped
 		result.Message = "an organizer with this email already exists"

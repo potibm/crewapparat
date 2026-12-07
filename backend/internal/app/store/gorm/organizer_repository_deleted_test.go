@@ -11,28 +11,24 @@ import (
 	"github.com/potibm/crewapparat/internal/app/domain"
 )
 
-func TestOrganizerRepository_GetByEmailIncludingDeleted(t *testing.T) {
+func TestOrganizerRepository_DeletedOrganizerFreesEmailAndOidcSub(t *testing.T) {
 	store := newTestStore(t)
 	repo := store.NewOrganizerRepository()
 	ctx := context.Background()
 
-	o := newOrganizerFixture(t, nil)
+	o := newOrganizerFixture(t, func(o *domain.Organizer) { o.OidcSub = ptrOf("sub-ada") })
 	require.NoError(t, repo.Create(ctx, o))
-
-	found, deleted, err := repo.GetByEmailIncludingDeleted(ctx, o.Email)
-	require.NoError(t, err)
-	require.Equal(t, o.ID, found.ID)
-	require.False(t, deleted)
-
 	require.NoError(t, repo.Delete(ctx, o.ID))
 
-	found, deleted, err = repo.GetByEmailIncludingDeleted(ctx, o.Email)
-	require.NoError(t, err)
-	require.Equal(t, o.ID, found.ID)
-	require.True(t, deleted)
+	again := newOrganizerFixture(t, func(n *domain.Organizer) {
+		n.Email = o.Email
+		n.OidcSub = ptrOf("sub-ada")
+	})
+	require.NoError(t, repo.Create(ctx, again))
 
-	_, _, err = repo.GetByEmailIncludingDeleted(ctx, "nobody@example.com")
-	require.True(t, IsNotFound(err), "expected ErrRecordNotFound, got %v", err)
+	found, err := repo.GetByEmail(ctx, o.Email)
+	require.NoError(t, err)
+	require.Equal(t, again.ID, found.ID)
 }
 
 func TestOrganizerRepository_IsSlugTakenIncludesDeleted(t *testing.T) {
@@ -65,7 +61,6 @@ func TestOrganizerRepository_CreateDuplicateEmailIsDuplicatedKey(t *testing.T) {
 
 	o := newOrganizerFixture(t, nil)
 	require.NoError(t, repo.Create(ctx, o))
-	require.NoError(t, repo.Delete(ctx, o.ID))
 
 	again := newOrganizerFixture(t, func(n *domain.Organizer) { n.Email = o.Email })
 	err := repo.Create(ctx, again)
