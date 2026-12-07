@@ -17,6 +17,7 @@ import {
 import { Box, Link, Stack } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { useAppConfig } from "@core/config/useConfig";
+import { PARTICIPATION_TAB_PATH } from "../../components/participation/participationReminder.logic";
 import { AvatarCropInput } from "./AvatarCropInput";
 import { CalendarLinkSection } from "./CalendarLinkSection";
 import { DemozooScenerInput } from "./DemozooScenerInput";
@@ -242,7 +243,7 @@ const OrganizerEditForm = () => {
         </FormTab>
 
         {activeYear && record?.id && (
-          <FormTab label="Participation">
+          <FormTab label="Participation" path={PARTICIPATION_TAB_PATH}>
             <ParticipationSection
               organizerId={record.id}
               activeYear={activeYear}

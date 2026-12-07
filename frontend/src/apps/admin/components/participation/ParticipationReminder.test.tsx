@@ -61,11 +61,23 @@ describe("ParticipationReminder", () => {
     ).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Reply now" }).getAttribute("href"),
-    ).toBe("/organizers/o-1");
+    ).toBe("/organizers/o-1/participation");
   });
 
-  it("points below on the profile page itself", async () => {
+  it("still links from another tab of the profile", async () => {
     mocks.pathname = "/organizers/o-1";
+
+    render(<ParticipationReminder />);
+
+    expect(
+      (await screen.findByRole("link", { name: "Reply now" })).getAttribute(
+        "href",
+      ),
+    ).toBe("/organizers/o-1/participation");
+  });
+
+  it("points below on the participation tab itself", async () => {
+    mocks.pathname = "/organizers/o-1/participation";
 
     render(<ParticipationReminder />);
 
