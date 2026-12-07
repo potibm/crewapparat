@@ -45,4 +45,7 @@ type OrganizerRepository interface {
 	GetByEmail(ctx context.Context, email string) (*domain.Organizer, error)
 	// GetBySlug finds an organizer by its immutable slug.
 	GetBySlug(ctx context.Context, slug string) (*domain.Organizer, error)
+	// IsSlugTaken reports whether any organizer, soft-deleted ones included,
+	// already uses the slug. The unique index on slug covers deleted rows too.
+	IsSlugTaken(ctx context.Context, slug string) (bool, error)
 }

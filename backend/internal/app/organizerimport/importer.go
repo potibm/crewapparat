@@ -157,12 +157,14 @@ func uniqueSlug(ctx context.Context, organizers repository.OrganizerRepository, 
 	slug := base
 
 	for i := 2; ; i++ {
-		if _, err := organizers.GetBySlug(ctx, slug); err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return slug, nil
-			}
-
+		// Soft-deleted organizers still hold their slug in the unique index.
+		taken, err := organizers.IsSlugTaken(ctx, slug)
+		if err != nil {
 			return "", err
+		}
+
+		if !taken {
+			return slug, nil
 		}
 
 		slug = base + "-" + strconv.Itoa(i)

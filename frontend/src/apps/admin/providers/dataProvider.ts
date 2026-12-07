@@ -2,10 +2,34 @@ import jsonServerProvider from "ra-data-json-server";
 import {
   CreateParams,
   DataProvider,
+  HttpError,
   UpdateParams,
   fetchUtils,
 } from "react-admin";
 import { getAccessToken } from "./authProvider";
+
+// The backend answers errors with RFC 9457 problem details
+// ({ title, detail, status }). React Admin only looks at `message`, which is
+// empty for those bodies, and then falls back to a generic
+// "Server communication error". Surface the detail instead.
+export const problemMessage = (body: unknown): string | undefined => {
+  if (!body || typeof body !== "object") return undefined;
+
+  const { detail, title } = body as { detail?: unknown; title?: unknown };
+  if (typeof detail === "string" && detail !== "") return detail;
+  if (typeof title === "string" && title !== "") return title;
+
+  return undefined;
+};
+
+export const withProblemDetail = (error: unknown): unknown => {
+  if (!(error instanceof HttpError)) return error;
+
+  const message = problemMessage(error.body);
+  if (!message) return error;
+
+  return new HttpError(message, error.status, error.body);
+};
 
 const httpClient = async (url: string, options: fetchUtils.Options = {}) => {
   if (!options.headers) {
@@ -24,7 +48,11 @@ const httpClient = async (url: string, options: fetchUtils.Options = {}) => {
 
   options.headers = headers;
 
-  return fetchUtils.fetchJson(url, options);
+  try {
+    return await fetchUtils.fetchJson(url, options);
+  } catch (error) {
+    throw withProblemDetail(error);
+  }
 };
 
 const baseProvider = jsonServerProvider("/api/admin", httpClient);
@@ -160,7 +188,18 @@ const handleOrganizerFileUpload = async (
     .then(async (response) => {
       if (!response.ok) {
         const errBody = await response.text();
-        throw new Error(errBody || response.statusText);
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(errBody);
+        } catch {
+          parsed = undefined;
+        }
+
+        throw new HttpError(
+          problemMessage(parsed) || errBody || response.statusText,
+          response.status,
+          parsed ?? errBody,
+        );
       }
       return response.json();
     })

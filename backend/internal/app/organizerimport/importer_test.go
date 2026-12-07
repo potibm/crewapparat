@@ -100,3 +100,21 @@ func TestImport_UnreadableFile(t *testing.T) {
 	assert.True(t, errors.Is(err, ErrUnreadable))
 	assert.True(t, errors.Is(err, ErrEmptyFile))
 }
+
+func TestImport_ReusesEmailOfDeletedOrganizerButNotItsSlug(t *testing.T) {
+	ctx := context.Background()
+	repo := newOrganizerRepo(t)
+
+	deleted := &domain.Organizer{Handle: "Ada", Email: "ada@example.com", Slug: "ada"}
+	require.NoError(t, repo.Create(ctx, deleted))
+	require.NoError(t, repo.Delete(ctx, deleted.ID))
+
+	result, err := Import(ctx, repo, strings.NewReader(twoAdas), false)
+	require.NoError(t, err)
+	assert.Equal(t, 2, result.Created)
+
+	created, err := repo.GetByEmail(ctx, "ada@example.com")
+	require.NoError(t, err)
+	assert.NotEqual(t, deleted.ID, created.ID)
+	assert.Equal(t, "ada-2", created.Slug, "the deleted organizer still holds slug ada")
+}

@@ -6,6 +6,7 @@ const (
 	eventYearNotFound     = "Event year not found"
 	inviteNotFound        = "Invite not found"
 	organizerNotFound     = "Organizer not found"
+	organizerDuplicate    = "An organizer with the same email address, login or slug already exists"
 	participationNotFound = "Participation not found"
 	teamNotFound          = "Team not found"
 

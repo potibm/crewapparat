@@ -1,3 +1,4 @@
+import { email, required } from "react-admin";
 const DISCORD_USER_ID_PATTERN = /^[1-9]\d{16,19}$/;
 const UINT64_MAX = 18446744073709551615n;
 
@@ -16,3 +17,8 @@ export const validateDiscordUserId = (value?: string) => {
 /** Profile link that opens the user in the Discord app or web client. */
 export const discordProfileUrl = (userId: string) =>
   `https://discord.com/users/${userId}`;
+
+// Handle and email identify an organizer and are required by the backend's
+// unique checks; React Admin marks inputs with required() with an asterisk.
+export const validateHandle = [required()];
+export const validateEmail = [required(), email()];

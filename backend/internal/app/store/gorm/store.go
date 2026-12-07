@@ -104,6 +104,32 @@ func (s *Store) PurgeAll() error {
 		return fmt.Errorf("failed to recreate tables: %w", err)
 	}
 
+	return createPartialIndexes(s.db)
+}
+
+// partialIndexStatements are unique indexes GORM's struct tags cannot express.
+//
+// Email and OIDC subject are unique only among organizers that are not
+// soft-deleted, so a deleted organizer's email address can be used again.
+// Earlier versions created plain unique indexes under GORM's default names;
+// those are dropped first. The slug stays unique across deleted rows as well,
+// so old profile links never point to a different person.
+var partialIndexStatements = []string{
+	"DROP INDEX IF EXISTS idx_organizers_email",
+	"DROP INDEX IF EXISTS idx_organizers_oidc_sub",
+	"CREATE UNIQUE INDEX IF NOT EXISTS idx_organizers_email_active ON organizers(email) WHERE deleted_at IS NULL",
+	"CREATE UNIQUE INDEX IF NOT EXISTS idx_organizers_oidc_sub_active ON organizers(oidc_sub) WHERE deleted_at IS NULL",
+	// Empty slugs (not yet backfilled) must not collide.
+	"CREATE UNIQUE INDEX IF NOT EXISTS idx_organizers_slug ON organizers(slug) WHERE slug <> ''",
+}
+
+func createPartialIndexes(db *gorm.DB) error {
+	for _, stmt := range partialIndexStatements {
+		if err := db.Exec(stmt).Error; err != nil {
+			return fmt.Errorf("failed to create partial indexes (%s): %w", stmt, err)
+		}
+	}
+
 	return nil
 }
 
@@ -155,11 +181,8 @@ func newStore(dsn string) (*Store, error) {
 		return nil, fmt.Errorf("failed to migrate database: %w", err)
 	}
 
-	// Partial unique index: empty slugs (not yet backfilled) must not collide.
-	if err := db.Exec(
-		"CREATE UNIQUE INDEX IF NOT EXISTS idx_organizers_slug ON organizers(slug) WHERE slug <> ''",
-	).Error; err != nil {
-		return nil, fmt.Errorf("failed to create slug index: %w", err)
+	if err := createPartialIndexes(db); err != nil {
+		return nil, err
 	}
 
 	if err := RegisterUUIDCallbacks(db); err != nil {
