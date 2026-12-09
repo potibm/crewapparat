@@ -10,6 +10,12 @@ staticClients:
   - 'https://crewapparat.test/auth-callback'
   name: 'Crewapparat Admin'
   public: true
+- id: homepage
+  redirectURIs:
+  - 'https://homepage.crewapparat.test/api/auth/callback/homepage-oidc'
+  name: 'Homepage'
+  secret: secret_donotuseforprod
+  public: false
 
 enablePasswordDB: true
 staticPasswords:

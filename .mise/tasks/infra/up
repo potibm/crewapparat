@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 #MISE description="Start infrastructure services"
+#MISE depends=["infra:prepare"]
 
 docker compose up -d --force-recreate --remove-orphans
 

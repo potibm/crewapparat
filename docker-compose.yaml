@@ -3,7 +3,7 @@ services:
   # Traefik Reverse Proxy
   # --------------------------------------------------------
   traefik:
-    image: traefik:v3.7
+    image: traefik:v3.8
     command:
       - "--api.insecure=true"
       - "--providers.docker=true"
@@ -28,7 +28,7 @@ services:
   # Identity
   # --------------------------------------------------------
   dex:
-    image: ghcr.io/dexidp/dex:v2.45.0
+    image: ghcr.io/dexidp/dex:v2.46.1
     volumes:
       - ./infra/dex-config.yaml:/etc/dex/config.docker.yaml
     labels:
@@ -158,8 +158,19 @@ services:
     volumes:
       - ./infra/homepage:/app/config
       - ./infra/homepage/icons:/app/public/icons:ro
+      - ./infra/.certs:/certs:ro
+    extra_hosts:
+      - "dex.crewapparat.test:host-gateway"
     environment:
       - HOMEPAGE_ALLOWED_HOSTS=homepage.crewapparat.test
+      - HOMEPAGE_AUTH_ENABLED=true
+      - HOMEPAGE_AUTH_SECRET=random_donotuseforprod_atleast32chars
+      - HOMEPAGE_EXTERNAL_URL=https://homepage.crewapparat.test
+      - HOMEPAGE_OIDC_ISSUER=https://dex.crewapparat.test/dex
+      - HOMEPAGE_OIDC_CLIENT_ID=homepage
+      - HOMEPAGE_OIDC_CLIENT_SECRET=secret_donotuseforprod
+      - HOMEPAGE_OIDC_NAME=dex
+      - NODE_EXTRA_CA_CERTS=/certs/rootCA.pem
 
 volumes:
   o2_data:

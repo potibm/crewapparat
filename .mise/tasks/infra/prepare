@@ -105,4 +105,13 @@ else
   echo "==> ✅ Certificates already exist. Skipping generation."
 fi
 
+# ---------------------------------------------------------
+# 5. Export the mkcert root CA for containers
+# ---------------------------------------------------------
+# Containers that talk to https://*.crewapparat.test (e.g. Homepage -> Dex
+# over the OIDC issuer URL) need to trust the local CA.
+echo "==> 🔏 Exporting local root CA..."
+cp "$(mkcert -CAROOT)/rootCA.pem" "$CERTS_DIR/rootCA.pem"
+echo "==> ✅ Root CA exported to $CERTS_DIR/rootCA.pem"
+
 echo "==> 🎉 Setup complete!"
