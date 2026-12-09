@@ -17,6 +17,7 @@ backend/exports/*
 backend/tmp
 *.log
 infra/.certs/
+infra/homepage/logs/
 docker-compose.override.yamlnode_modules/
 .opencode/
 docker-compose.override.yaml

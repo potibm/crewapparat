@@ -12,6 +12,9 @@ REQUIRED_DOMAINS=(
   "dex.$DOMAIN"
   "observe.$DOMAIN"
   "redis.$DOMAIN"
+  "mail.$DOMAIN"
+  "tidsapparat.$DOMAIN"
+  "homepage.$DOMAIN"
 )
 
 echo "==> 🚀 Starting local infrastructure setup..."

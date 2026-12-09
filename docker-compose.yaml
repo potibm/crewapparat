@@ -146,6 +146,21 @@ services:
       otel-collector:
         condition: service_started
 
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage_crewapparat
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.homepage-crew.rule=Host(`homepage.crewapparat.test`)"
+      - "traefik.http.routers.homepage-crew.entrypoints=websecure"
+      - "traefik.http.routers.homepage-crew.tls=true"
+      - "traefik.http.services.homepage-crew.loadbalancer.server.port=3000"
+    volumes:
+      - ./infra/homepage:/app/config
+      - ./infra/homepage/icons:/app/public/icons:ro
+    environment:
+      - HOMEPAGE_ALLOWED_HOSTS=homepage.crewapparat.test
+
 volumes:
   o2_data:
   redis_data:

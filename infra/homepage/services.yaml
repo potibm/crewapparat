@@ -1,0 +1,31 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+
+- Development:
+    - Crewapparat:
+        href: https://crewapparat.test
+        icon: /icons/crewapparat.svg
+        description: Main application
+
+    - Tidsapparat:
+        href: https://tidsapparat.crewapparat.test
+        icon: /icons/tidsapparat.svg
+        description: Modify the timetable
+
+- Infrastructure:
+    - OpenObserve:
+        href: https://observe.crewapparat.test
+        icon: si-opentelemetry
+        description: Observability platform
+
+    - RedisInsight:
+        href: https://redis.crewapparat.test
+        icon: si-redis
+        description: Redis GUI
+
+    - Mailpit:
+        href: https://mail.crewapparat.test
+        icon: si-mailchimp
+        description: Email testing
+
