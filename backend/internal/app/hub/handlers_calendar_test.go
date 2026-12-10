@@ -77,6 +77,7 @@ func newCalendarTestEnv(t *testing.T, shiftStart string) *calendarTestEnv {
 	admin.GET("/me/calendar", server.GetMyCalendar)
 	admin.POST("/me/calendar", server.CreateMyCalendar)
 	admin.DELETE("/me/calendar", server.DeleteMyCalendar)
+	admin.GET("/me/shifts", server.GetMyShifts)
 
 	return &calendarTestEnv{router: r, organizer: organizer, store: st}
 }

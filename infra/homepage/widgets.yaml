@@ -7,6 +7,12 @@
     memory: true
     disk: /
 
+# Full-text organizer search: opens the organizer list in Crewapparat, where
+# the user's own login applies. No suggestionUrl on purpose: Homepage fetches
+# suggestions server-side without the user's identity, caches them for all
+# users and exposes the URL to the browser, so it cannot carry a secret.
+# Suggestions come from the "Organizer search" iframe widget instead.
 - search:
-    provider: duckduckgo
+    provider: custom
+    url: https://crewapparat.test/organizer-search?q=
     target: _blank

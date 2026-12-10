@@ -20,7 +20,11 @@ type ListParams struct {
 type OrganizerListParams = ListParams
 
 type OrganizerListFilters struct {
-	Query       *string
+	Query *string
+	// NameQuery matches handle and realname only, never the email address.
+	// Used for autocomplete, where matching on email would let users probe
+	// for addresses they cannot see.
+	NameQuery   *string
 	ID          *uuid.UUID
 	Slug        *string
 	EventYearID *string

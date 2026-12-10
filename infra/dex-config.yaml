@@ -8,6 +8,8 @@ staticClients:
 - id: react-admin-client
   redirectURIs:
   - 'https://crewapparat.test/auth-callback'
+  # Login popup of the embedded widgets (/embed/*), e.g. in gethomepage
+  - 'https://crewapparat.test/auth-popup-callback'
   name: 'Crewapparat Admin'
   public: true
 - id: homepage

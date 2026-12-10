@@ -231,6 +231,11 @@ func (r *organizerRepository) applyFilters(
 		query = query.Where("(handle LIKE ? OR realname LIKE ? OR email LIKE ?)", like, like, like)
 	}
 
+	if filters.NameQuery != nil {
+		like := "%" + strings.TrimSpace(*filters.NameQuery) + "%"
+		query = query.Where("(handle LIKE ? OR realname LIKE ?)", like, like)
+	}
+
 	if filters.ID != nil {
 		query = query.Where(whereID, *filters.ID)
 	}
