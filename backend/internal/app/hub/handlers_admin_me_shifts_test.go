@@ -75,3 +75,11 @@ func TestUpcomingShiftsRespectsLimit(t *testing.T) {
 	assert.Equal(t, shiftRoleMainOrganizer, shifts[1].Role)
 	assert.Equal(t, now.Add(3*time.Hour), shifts[1].End)
 }
+
+func TestMyShiftsCapsLimit(t *testing.T) {
+	start := time.Now().Add(time.Hour).UTC().Truncate(time.Second)
+	env := newCalendarTestEnv(t, start.Format(time.RFC3339))
+
+	resp := env.myShifts(t, "?limit=1000")
+	assert.Len(t, resp.Shifts, 1)
+}

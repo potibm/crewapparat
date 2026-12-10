@@ -333,3 +333,32 @@ func TestOrganizerRepository_UniqueOidcSub(t *testing.T) {
 	second := newOrganizerFixture(t, func(o *domain.Organizer) { o.OidcSub = &sub })
 	require.Error(t, repo.Create(ctx, second), "duplicate oidc_sub must fail")
 }
+
+// TestOrganizerRepository_NameQueryIgnoresEmail makes sure autocomplete cannot
+// be used to probe email addresses.
+func TestOrganizerRepository_NameQueryIgnoresEmail(t *testing.T) {
+	store := newTestStore(t)
+	repo := store.NewOrganizerRepository()
+	ctx := context.Background()
+
+	byName := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = "sunny"
+		o.Realname = "Real Sunny"
+		o.Email = "a@example.com"
+	})
+	require.NoError(t, repo.Create(ctx, byName))
+
+	byEmail := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = "other"
+		o.Realname = "Other"
+		o.Email = "sunny@example.com"
+	})
+	require.NoError(t, repo.Create(ctx, byEmail))
+
+	list, _, err := repo.List(ctx,
+		repository.OrganizerListParams{Limit: 10, Sort: "handle", Order: "ASC"},
+		repository.OrganizerListFilters{NameQuery: ptrOf("sunny")})
+	require.NoError(t, err)
+	require.Len(t, list, 1)
+	require.Equal(t, byName.ID, list[0].ID)
+}

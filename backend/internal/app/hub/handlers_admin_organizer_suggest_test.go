@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/gin-gonic/gin"
@@ -98,4 +99,23 @@ func TestSuggestOrganizersLimit(t *testing.T) {
 
 	w, _ := suggest(t, r, "?q=ex&limit=0")
 	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestSuggestOrganizersRejectsLongQuery(t *testing.T) {
+	r := newSuggestRouter(t)
+
+	w, _ := suggest(t, r, "?q="+strings.Repeat("a", organizerSuggestMaxQueryLength+1))
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+}
+
+func TestSuggestOrganizersCapsLimit(t *testing.T) {
+	r := newSuggestRouter(t)
+
+	w, items := suggest(t, r, "?q=e&limit=1000")
+	require.Equal(t, http.StatusOK, w.Code)
+	assert.Empty(t, items, "single character")
+
+	w, items = suggest(t, r, "?q=ex&limit=1000")
+	require.Equal(t, http.StatusOK, w.Code)
+	assert.Len(t, items, 2)
 }
