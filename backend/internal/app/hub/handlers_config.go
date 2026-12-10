@@ -24,6 +24,9 @@ type AppConfigPublic struct {
 	Auth               *config.AuthConfig             `json:"auth,omitempty"`
 	Form               config.FormConfig              `json:"form"`
 	Event              EventConfigPublic              `json:"event"`
+	// EmbedAllowedOrigins are the dashboards that may frame the /embed/*
+	// widgets. The widgets only exchange (theme) messages with these origins.
+	EmbedAllowedOrigins []string `json:"embed_allowed_origins"`
 }
 
 func (s *Server) handleGetPublicConfig(c *gin.Context) {
@@ -33,6 +36,13 @@ func (s *Server) handleGetPublicConfig(c *gin.Context) {
 }
 
 func mapToPublicConfig(cfg *config.Config) AppConfigPublic {
+	// Invalid origins already stop the server in setupRouter; an empty list is
+	// the safe fallback here.
+	embedOrigins, err := parseEmbedOrigins(cfg.App.EmbedAllowedOrigins)
+	if err != nil || embedOrigins == nil {
+		embedOrigins = []string{}
+	}
+
 	return AppConfigPublic{
 		Version:            cfg.App.Version,
 		Environment:        cfg.App.Environment,
@@ -46,5 +56,6 @@ func mapToPublicConfig(cfg *config.Config) AppConfigPublic {
 			Shift:          cfg.Event.Shift,
 			TShirtDeadline: cfg.Event.TShirtDeadline,
 		},
+		EmbedAllowedOrigins: embedOrigins,
 	}
 }

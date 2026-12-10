@@ -1,8 +1,10 @@
 import { useEffect, type ReactNode } from "react";
 import type { EmbedProblem } from "./embedApi";
 import { appUrl } from "./embedApi";
+import { useAppConfig } from "@core/config/useConfig";
 import {
   THEME_REQUEST_MESSAGE,
+  isTrustedThemeMessage,
   themeFromMessage,
   themeFromQuery,
 } from "./embedTheme";
@@ -18,7 +20,7 @@ const applyTheme = (theme: EmbedTheme) => {
  * URL (fixed), a theme message from the dashboard (follows its light/dark
  * toggle, see infra/homepage/custom.js), else the system setting.
  */
-const useEmbedTheme = () => {
+const useEmbedTheme = (allowedOrigins: readonly string[]) => {
   useEffect(() => {
     // Let the dashboard's own background show through the iframe. The
     // previous inline values are restored on unmount.
@@ -52,7 +54,10 @@ const useEmbedTheme = () => {
       if (!fromDashboard) applyTheme(e.matches ? "dark" : "light");
     };
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent) return;
+      // Only the embedding dashboard, and only from a configured origin.
+      if (!allowedOrigins.includes(event.origin)) return;
+      const parent = window.parent === window ? null : window.parent;
+      if (!isTrustedThemeMessage(event, parent, allowedOrigins)) return;
       const theme = themeFromMessage(event.data);
       if (theme) {
         fromDashboard = true;
@@ -63,9 +68,11 @@ const useEmbedTheme = () => {
     media?.addEventListener("change", onSystemChange);
     globalThis.addEventListener("message", onMessage);
     if (window.parent !== window) {
-      // Ask the dashboard for its current theme. The request carries no data,
-      // so any target origin is fine.
-      window.parent.postMessage({ type: THEME_REQUEST_MESSAGE }, "*");
+      // Ask the dashboard for its current theme. Each message names its
+      // target origin, so it only reaches a configured dashboard.
+      for (const origin of allowedOrigins) {
+        window.parent.postMessage({ type: THEME_REQUEST_MESSAGE }, origin);
+      }
     }
 
     return () => {
@@ -73,11 +80,14 @@ const useEmbedTheme = () => {
       globalThis.removeEventListener("message", onMessage);
       restore();
     };
-  }, []);
+  }, [allowedOrigins]);
 };
 
+const NO_ORIGINS: readonly string[] = [];
+
 export const EmbedLayout = ({ children }: { children: ReactNode }) => {
-  useEmbedTheme();
+  const config = useAppConfig();
+  useEmbedTheme(config.embed_allowed_origins ?? NO_ORIGINS);
 
   return (
     <div className="flex h-screen flex-col gap-2 overflow-hidden p-2 text-sm text-gray-800 dark:text-gray-100">

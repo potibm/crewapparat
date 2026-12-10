@@ -10,9 +10,8 @@ export const themeFromQuery = (search: string): EmbedTheme | null => {
 };
 
 /**
- * Reads a theme message from the embedding dashboard. Only the shape is
- * trusted: the message can do nothing but switch colours, and only pages
- * allowed by frame-ancestors can embed the widget in the first place.
+ * Reads a theme message from the embedding dashboard. The caller must have
+ * checked the sender (see isTrustedThemeMessage); this only checks the shape.
  */
 export const themeFromMessage = (data: unknown): EmbedTheme | null => {
   if (typeof data !== "object" || data === null) return null;
@@ -20,3 +19,17 @@ export const themeFromMessage = (data: unknown): EmbedTheme | null => {
   if (type !== THEME_MESSAGE) return null;
   return theme === "dark" || theme === "light" ? theme : null;
 };
+
+/**
+ * A theme message is accepted only from the window that embeds the widget,
+ * and only when that window's origin is one of the configured dashboards
+ * (app.embed_allowed_origins).
+ */
+export const isTrustedThemeMessage = (
+  event: Pick<MessageEvent, "origin" | "source">,
+  parent: MessageEventSource | null,
+  allowedOrigins: readonly string[],
+): boolean =>
+  parent !== null &&
+  event.source === parent &&
+  allowedOrigins.includes(event.origin);
