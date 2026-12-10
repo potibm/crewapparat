@@ -67,7 +67,11 @@ func TestFramePolicyHeaders(t *testing.T) {
 	embed := get("/embed/my-shifts")
 	assert.Equal(t, http.StatusOK, embed.Code)
 	assert.Contains(t, embed.Body.String(), "INDEX")
-	assert.Equal(t, "frame-ancestors 'self' https://homepage.example.org", embed.Header().Get("Content-Security-Policy"))
+	assert.Equal(
+		t,
+		"frame-ancestors 'self' https://homepage.example.org",
+		embed.Header().Get("Content-Security-Policy"),
+	)
 	assert.Empty(t, embed.Header().Get("X-Frame-Options"))
 
 	api := get("/api/config")

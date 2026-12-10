@@ -42,13 +42,16 @@ func newSuggestRouter(t *testing.T) *gin.Engine {
 	return r
 }
 
-func suggest(t *testing.T, r *gin.Engine, query string) (*httptest.ResponseRecorder, []map[string]any) {
+func suggest(
+	t *testing.T,
+	r *gin.Engine,
+	query string,
+) (w *httptest.ResponseRecorder, items []map[string]any) {
 	t.Helper()
 
-	w := httptest.NewRecorder()
+	w = httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/admin/organizers/suggest"+query, http.NoBody))
 
-	var items []map[string]any
 	if w.Code == http.StatusOK {
 		require.NoError(t, json.Unmarshal(w.Body.Bytes(), &items))
 	}

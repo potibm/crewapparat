@@ -35,6 +35,7 @@ func (s *Server) GetMyShifts(c *gin.Context) {
 	c.Header("Cache-Control", "private, no-store")
 
 	limit := myShiftsDefaultLimit
+
 	if raw := c.Query("limit"); raw != "" {
 		parsed, err := strconv.Atoi(raw)
 		if err != nil || parsed < 1 {

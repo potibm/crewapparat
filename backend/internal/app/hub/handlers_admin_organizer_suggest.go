@@ -50,6 +50,7 @@ func (s *Server) SuggestOrganizers(c *gin.Context) {
 	}
 
 	limit := organizerSuggestDefaultLimit
+
 	if raw := c.Query("limit"); raw != "" {
 		parsed, err := strconv.Atoi(raw)
 		if err != nil || parsed < 1 {
