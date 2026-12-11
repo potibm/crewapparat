@@ -1,12 +1,18 @@
+import { lazy, Suspense } from "react";
 import * as Sentry from "@sentry/react";
-import { AdminApp } from "@admin/Admin";
-import InvitePage from "@public/InvitePage";
 import {
   EMBED_PREFIX,
   EmbedApp,
   POPUP_CALLBACK_PATH,
   PopupCallback,
 } from "./apps/embed/EmbedApp";
+
+// The admin and invite apps are loaded on demand, so the embedded widgets
+// (/embed/*) do not download React Admin and all resource modules.
+const AdminApp = lazy(() =>
+  import("@admin/Admin").then((m) => ({ default: m.AdminApp })),
+);
+const InvitePage = lazy(() => import("@public/InvitePage"));
 
 function App() {
   const { pathname } = window.location;
@@ -31,7 +37,9 @@ function App() {
             <p>A serious error has occurred. Please reload the application.</p>
           }
         >
-          <InvitePage />
+          <Suspense fallback={null}>
+            <InvitePage />
+          </Suspense>
         </Sentry.ErrorBoundary>
       </div>
     );
@@ -44,7 +52,9 @@ function App() {
           <p>A serious error has occurred. Please reload the application.</p>
         }
       >
-        <AdminApp />
+        <Suspense fallback={null}>
+          <AdminApp />
+        </Suspense>
       </Sentry.ErrorBoundary>
     </div>
   );

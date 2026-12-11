@@ -39,7 +39,7 @@ func parseEmbedOrigins(raw []string) ([]string, error) {
 			return nil, fmt.Errorf("embed origin %q must look like https://host[:port]", entry)
 		}
 
-		origins = append(origins, u.Scheme+"://"+u.Host)
+		origins = append(origins, canonicalOrigin(u.Scheme, u.Host))
 	}
 
 	return origins, nil
@@ -72,4 +72,22 @@ func framePolicyMiddleware(embedOrigins []string) gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+// canonicalOrigin returns the origin in the form browsers report it in
+// event.origin and match frame-ancestors against: lower-case host and no
+// default port. Without this, a valid entry such as
+// https://Homepage.example.org:443 would be framed but its theme messages
+// silently ignored.
+func canonicalOrigin(scheme, host string) string {
+	host = strings.TrimSuffix(strings.ToLower(host), ":")
+
+	switch {
+	case scheme == "https" && strings.HasSuffix(host, ":443"):
+		host = strings.TrimSuffix(host, ":443")
+	case scheme == "http" && strings.HasSuffix(host, ":80"):
+		host = strings.TrimSuffix(host, ":80")
+	}
+
+	return scheme + "://" + host
 }

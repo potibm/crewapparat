@@ -13,9 +13,18 @@ const DEBOUNCE_MS = 200;
 export const OrganizerSearchWidget = () => {
   const session = useEmbedSession();
   const [query, setQuery] = useState("");
-  const [items, setItems] = useState<OrganizerSuggestion[]>([]);
+  // Results and problems remember the query they belong to, so stale
+  // suggestions are never shown (or selectable) for a newer query.
+  const [results, setResults] = useState<{
+    query: string;
+    items: OrganizerSuggestion[];
+  } | null>(null);
+  const [failure, setFailure] = useState<{
+    query: string;
+    problem: EmbedProblem;
+  } | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [active, setActive] = useState(-1);
-  const [problem, setProblem] = useState<EmbedProblem | null>(null);
   const [selected, setSelected] = useState<OrganizerSuggestion | null>(null);
   const listId = useId();
   const { markSignedOut } = session;
@@ -33,15 +42,16 @@ export const OrganizerSearchWidget = () => {
         controller.signal,
       )
         .then((data) => {
-          setItems(data);
+          if (controller.signal.aborted) return;
+          setResults({ query: trimmed, items: data });
           setActive(-1);
-          setProblem(null);
+          setFailure(null);
         })
         .catch((err: unknown) => {
           if (controller.signal.aborted) return;
           const p = err instanceof EmbedApiError ? err.problem : "error";
           if (p === "signed_out") markSignedOut();
-          setProblem(p);
+          setFailure({ query: trimmed, problem: p });
         });
     }, DEBOUNCE_MS);
 
@@ -49,9 +59,14 @@ export const OrganizerSearchWidget = () => {
       controller.abort();
       globalThis.clearTimeout(timer);
     };
-  }, [trimmed, searchable, session.state, markSignedOut]);
+  }, [trimmed, searchable, session.state, markSignedOut, attempt]);
 
-  const visible = searchable ? items : [];
+  const current = searchable && results?.query === trimmed;
+  const visible = current ? results.items : [];
+  const problem =
+    searchable && failure?.query === trimmed && failure.problem !== "signed_out"
+      ? failure.problem
+      : null;
 
   const choose = (item?: OrganizerSuggestion) => {
     if (item) {
@@ -88,14 +103,6 @@ export const OrganizerSearchWidget = () => {
     return (
       <EmbedLayout>
         <SignInPanel onSignIn={session.signIn} error={session.error} />
-      </EmbedLayout>
-    );
-  }
-
-  if (problem && problem !== "signed_out") {
-    return (
-      <EmbedLayout>
-        <ProblemPanel problem={problem} />
       </EmbedLayout>
     );
   }
@@ -162,10 +169,25 @@ export const OrganizerSearchWidget = () => {
             )}
           </li>
         ))}
-        {searchable && visible.length === 0 && (
+        {current && visible.length === 0 && !problem && (
           <li className="px-2 py-1 opacity-70">No matches</li>
         )}
       </ul>
+      {problem && (
+        <div className="flex flex-col items-center gap-1">
+          <ProblemPanel problem={problem} />
+          <button
+            type="button"
+            onClick={() => {
+              setFailure(null);
+              setAttempt((n) => n + 1);
+            }}
+            className="text-indigo-600 underline dark:text-indigo-300"
+          >
+            Try again
+          </button>
+        </div>
+      )}
     </EmbedLayout>
   );
 };

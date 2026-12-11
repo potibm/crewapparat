@@ -6,6 +6,10 @@ vi.mock("@admin/Admin", () => ({
   AdminApp: () => <div data-testid="admin-app">AdminApp</div>,
 }));
 
+vi.mock("@public/InvitePage", () => ({
+  default: () => <div data-testid="invite-page" />,
+}));
+
 vi.mock("./apps/embed/EmbedApp", () => ({
   EMBED_PREFIX: "/embed/",
   POPUP_CALLBACK_PATH: "/auth-popup-callback",
@@ -16,10 +20,10 @@ vi.mock("./apps/embed/EmbedApp", () => ({
 }));
 
 describe("App", () => {
-  it("renders the AdminApp inside a Sentry ErrorBoundary", () => {
+  it("renders the AdminApp inside a Sentry ErrorBoundary", async () => {
     render(<App />);
 
-    expect(screen.getByTestId("admin-app")).toBeInTheDocument();
+    expect(await screen.findByTestId("admin-app")).toBeInTheDocument();
   });
 
   it("renders the embedded widgets without the admin app", () => {
@@ -30,6 +34,14 @@ describe("App", () => {
       "/embed/my-shifts",
     );
     expect(screen.queryByTestId("admin-app")).not.toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("loads the invite page on demand", async () => {
+    window.history.replaceState(null, "", "/invite/abc");
+    render(<App />);
+
+    expect(await screen.findByTestId("invite-page")).toBeInTheDocument();
     window.history.replaceState(null, "", "/");
   });
 

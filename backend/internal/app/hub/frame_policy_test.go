@@ -17,6 +17,20 @@ func TestParseEmbedOrigins(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, []string{"https://homepage.example.org", "http://localhost:3000"}, origins)
 
+	origins, err = parseEmbedOrigins([]string{
+		"HTTPS://Homepage.Example.org:443",
+		"http://LOCALHOST:80",
+		"https://homepage.example.org:8443",
+		"https://[::1]:443",
+	})
+	require.NoError(t, err)
+	assert.Equal(t, []string{
+		"https://homepage.example.org",
+		"http://localhost",
+		"https://homepage.example.org:8443",
+		"https://[::1]",
+	}, origins)
+
 	for _, bad := range []string{
 		"*",
 		"https://*.example.org",

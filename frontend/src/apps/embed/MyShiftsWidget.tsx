@@ -17,6 +17,14 @@ export const MyShiftsWidget = () => {
   const [now, setNow] = useState(() => new Date());
   const { markSignedOut } = session;
 
+  // Forget the previous user's shifts as soon as the session ends, so a
+  // different user signing in on the same tab never sees them, not even
+  // for the first render before the new request completes.
+  if (session.state !== "signed_in" && (data !== null || problem !== null)) {
+    setData(null);
+    setProblem(null);
+  }
+
   useEffect(() => {
     if (session.state !== "signed_in") return;
 
@@ -28,6 +36,7 @@ export const MyShiftsWidget = () => {
       const { signal } = controller;
       embedGet<MyShiftsResponse>("/api/admin/me/shifts?limit=20", signal)
         .then((res) => {
+          if (signal.aborted) return;
           setData(res);
           setProblem(null);
           setNow(new Date());

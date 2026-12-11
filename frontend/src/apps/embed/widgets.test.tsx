@@ -132,6 +132,38 @@ describe("MyShiftsWidget", () => {
     ).toBeInTheDocument();
     expect(manager.removeUser).toHaveBeenCalled();
   });
+  it("never shows the previous user's shifts after a new sign-in", async () => {
+    signedIn();
+    const start = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    const end = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+    stubApi({
+      "/api/admin/me/shifts": json(200, {
+        shifts: [{ role: "bar", title: "Shift of user A", start, end }],
+      }),
+    });
+
+    renderWidget("/embed/my-shifts");
+    expect(await screen.findByText("Shift of user A")).toBeInTheDocument();
+
+    // Session ends, e.g. the token expired.
+    manager.getUser.mockResolvedValue(null);
+    const onUserChange = manager.events.addUserUnloaded.mock
+      .calls[0][0] as () => void;
+    onUserChange();
+    expect(
+      await screen.findByRole("button", { name: "Sign in" }),
+    ).toBeInTheDocument();
+
+    // User B signs in; their request is still pending.
+    signedIn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    onUserChange();
+    expect(await screen.findByText("Loading…")).toBeInTheDocument();
+    expect(screen.queryByText("Shift of user A")).not.toBeInTheDocument();
+  });
 });
 
 describe("OrganizerSearchWidget", () => {
@@ -239,6 +271,42 @@ describe("OrganizerSearchWidget", () => {
     renderWidget("/embed/organizer-search");
     await typeQuery("ad");
     expect(await screen.findByText(/Code of Conduct/)).toBeInTheDocument();
+  });
+
+  it("keeps the search usable after an API error and retries", async () => {
+    signedIn();
+    const fetchMock = stubApi({ "/api/admin/organizers/suggest": json(500) });
+
+    renderWidget("/embed/organizer-search");
+    const input = await typeQuery("ad");
+    expect(await screen.findByText(/Could not load data/)).toBeInTheDocument();
+    expect(input).toBeInTheDocument();
+
+    fetchMock.mockImplementation(async () => json(200, [ada]));
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Ada Lovelace")).toBeInTheDocument();
+    expect(screen.queryByText(/Could not load data/)).not.toBeInTheDocument();
+  });
+
+  it("hides suggestions of an older query while the new one loads", async () => {
+    signedIn();
+    const fetchMock = stubApi({
+      "/api/admin/organizers/suggest": json(200, [ada]),
+    });
+
+    renderWidget("/embed/organizer-search");
+    const input = await typeQuery("ad");
+    expect(await screen.findByText("Ada Lovelace")).toBeInTheDocument();
+
+    fetchMock.mockImplementation(() => new Promise<Response>(() => {}));
+    fireEvent.change(input, { target: { value: "bo" } });
+    expect(screen.queryByText("Ada Lovelace")).not.toBeInTheDocument();
+    expect(screen.queryByText("No matches")).not.toBeInTheDocument();
+
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(open.mock.calls[0][0]).toContain("/organizer-search?q=bo");
   });
 
   it("shows a problem when the contact card cannot load", async () => {
