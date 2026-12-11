@@ -49,7 +49,7 @@ export const organizerContacts = (o: ContactFields): ContactEntry[] => {
       kind: "email",
       label: "Email",
       value: o.email,
-      href: `mailto:${encodeURIComponent(o.email).replace(/%40/g, "@")}`,
+      href: `mailto:${encodeURIComponent(o.email).replaceAll("%40", "@")}`,
     });
   }
   if (o.phone) {

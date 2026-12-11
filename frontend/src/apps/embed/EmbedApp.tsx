@@ -12,8 +12,15 @@ export const POPUP_CALLBACK_PATH = "/auth-popup-callback";
  * gethomepage. They do not load React Admin and talk to the API with their
  * own login, so the dashboard never handles tokens or crew data.
  */
+/** Removes trailing slashes without a backtracking regex. */
+const trimTrailingSlashes = (path: string) => {
+  let end = path.length;
+  while (end > 0 && path[end - 1] === "/") end--;
+  return path.slice(0, end);
+};
+
 export const EmbedApp = ({ path }: { path: string }) => {
-  switch (path.replace(/\/+$/, "")) {
+  switch (trimTrailingSlashes(path)) {
     case "/embed/organizer-search":
       return <OrganizerSearchWidget />;
     case "/embed/my-shifts":
