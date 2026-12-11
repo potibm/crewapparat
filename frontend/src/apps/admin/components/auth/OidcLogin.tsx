@@ -1,10 +1,18 @@
 import { Login, useLogin } from "react-admin";
+import { useLocation } from "react-router";
 import { Box, Button, Card, CardContent, Typography } from "@mui/material";
 import Logo from "@core/logo/Logo";
 import { useAppConfig } from "@core/config/useConfig";
 
 export const OidcLogin = () => {
   const login = useLogin();
+  const location = useLocation();
+  // React Admin passes the page that required a login in the location state.
+  const nextState = location.state as
+    { nextPathname?: string; nextSearch?: string } | null | undefined;
+  const returnTo = nextState?.nextPathname
+    ? nextState.nextPathname + (nextState.nextSearch ?? "")
+    : undefined;
 
   const { auth } = useAppConfig();
 
@@ -38,7 +46,7 @@ export const OidcLogin = () => {
             variant="contained"
             color="primary"
             fullWidth
-            onClick={() => login({})}
+            onClick={() => login({ returnTo })}
           >
             Login with {name}
           </Button>

@@ -1,12 +1,14 @@
 import { createLogger } from "@core/logger/logger";
 import { UserManager } from "oidc-client-ts";
 import { AuthProvider } from "react-admin";
+import type { AuthRedirectResult } from "react-admin";
+import { safeReturnTo } from "./returnTo";
 import type { CodeOfConductRecord } from "../resources/code-of-conduct/code-of-conduct.types";
 
 const log = createLogger("Auth");
 
 let userManager: UserManager | null = null;
-let activeCallbackPromise: Promise<void> | null = null;
+let activeCallbackPromise: Promise<AuthRedirectResult | void> | null = null;
 
 export interface CanAccessParams {
   action: string;
@@ -22,11 +24,17 @@ export const configureOidc = (authority: string, clientId: string) => {
     // `?code=` parameter on the login page itself. A `/auth-callback` route
     // would lead nowhere, because no such route exists.
     redirect_uri: globalThis.location.origin + "/auth-callback",
+    // Used by the embedded widgets (/embed/*): inside an iframe a full-page
+    // redirect to the IdP is not possible, so they sign in via a popup.
+    popup_redirect_uri: globalThis.location.origin + "/auth-popup-callback",
     post_logout_redirect_uri: `${globalThis.location.origin}/`,
     response_type: "code",
     scope: "openid profile email groups federated:id",
   });
 };
+
+/** The configured OIDC client, or null when OIDC is not active. */
+export const getUserManager = (): UserManager | null => userManager;
 
 interface MeData {
   id: string;
@@ -190,9 +198,16 @@ export const invalidateMe = (): void => {
 };
 
 export const authProvider: AuthProvider = {
-  login: () => {
+  login: (params?: { returnTo?: unknown }) => {
     if (!userManager) throw new Error("OIDC not configured");
-    return userManager.signinRedirect();
+    // Carry the page the user wanted (including its query, e.g. a search
+    // term) through the IdP round trip. oidc-client-ts keeps this state in
+    // its own store, keyed by the OAuth `state`; it is validated again on the
+    // way back.
+    const returnTo = safeReturnTo(params?.returnTo);
+    return userManager.signinRedirect(
+      returnTo ? { state: { returnTo } } : undefined,
+    );
   },
 
   handleCallback: async () => {
@@ -204,7 +219,11 @@ export const authProvider: AuthProvider = {
 
     activeCallbackPromise = userManager
       .signinRedirectCallback()
-      .then(() => {})
+      .then((user): AuthRedirectResult | void => {
+        const state = user.state as { returnTo?: unknown } | undefined;
+        const returnTo = safeReturnTo(state?.returnTo);
+        if (returnTo) return { redirectTo: returnTo };
+      })
       .catch((error) => {
         log.error("Authentication error in callback:", error);
         throw error instanceof Error ? error : new Error(String(error));

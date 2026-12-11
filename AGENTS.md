@@ -198,7 +198,7 @@ Placeholders in `seeder/seeder.go` that still need real values: `teamNames`,
 `mise run infra:up` starts:
 
 - Traefik: http://localhost:80 (HTTP→HTTPS redirect), https://localhost:443, dashboard: http://localhost:8080
-- OpenObserve UI: https://observe.crewapparat.test (admin@example.com / password123)
+- OpenObserve UI: https://observe.crewapparat.test (admin@example.com / Password123!)
 - OTel gRPC: localhost:3417, OTel HTTP: localhost:3418
 - Redis: localhost:3451, RedisInsight: https://redis.crewapparat.test
 - Dex OIDC: https://dex.crewapparat.test

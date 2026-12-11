@@ -43,6 +43,8 @@ export const AppConfigSchema = z.object({
   }),
   form: FormSchema,
   event: EventSchema,
+  // Dashboards allowed to frame the /embed/* widgets.
+  embed_allowed_origins: z.array(z.string()).optional(),
   auth: z
     .object({
       type: z.enum(["oidc"]),

@@ -26,6 +26,11 @@ type AppConfig struct {
 	EnvironmentMessage string                 `mapstructure:"environment_message"`
 	RedisURL           RedisURL               `mapstructure:"redis_url"           validate:"omitempty,url"`
 
+	// EmbedAllowedOrigins lists the origins (scheme://host[:port]) that may
+	// show the /embed/* pages in an iframe, e.g. a gethomepage dashboard.
+	// Empty means embedding is disabled.
+	EmbedAllowedOrigins []string `mapstructure:"embed_allowed_origins" validate:"dive,required"`
+
 	OtelEndpoint string `mapstructure:"otel_endpoint" validate:"omitempty"`
 
 	Port int `mapstructure:"port" validate:"required,gt=0,lte=65535"`

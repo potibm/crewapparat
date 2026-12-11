@@ -49,3 +49,16 @@ func TestMapToPublicConfig(t *testing.T) {
 	assert.NotContains(t, string(payload), "redis_url")
 	assert.NotContains(t, string(payload), "secret-stream")
 }
+
+func TestMapToPublicConfigEmbedOrigins(t *testing.T) {
+	public := mapToPublicConfig(&config.Config{
+		App: config.AppConfig{EmbedAllowedOrigins: []string{" https://homepage.example.org/ "}},
+	})
+	assert.Equal(t, []string{"https://homepage.example.org"}, public.EmbedAllowedOrigins)
+
+	none := mapToPublicConfig(&config.Config{})
+	assert.Equal(t, []string{}, none.EmbedAllowedOrigins, "serializes as [] rather than null")
+
+	invalid := mapToPublicConfig(&config.Config{App: config.AppConfig{EmbedAllowedOrigins: []string{"*"}}})
+	assert.Equal(t, []string{}, invalid.EmbedAllowedOrigins)
+}

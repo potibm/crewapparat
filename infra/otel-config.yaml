@@ -10,7 +10,7 @@ exporters:
   otlphttp/openobserve:
     endpoint: "http://openobserve:5080/api/default"
     headers:
-      Authorization: "Basic YWRtaW5AZXhhbXBsZS5jb206cGFzc3dvcmQxMjM=" # admin@example.com:password123
+      Authorization: "Basic YWRtaW5AZXhhbXBsZS5jb206UGFzc3dvcmQxMjMh" # admin@example.com:Password123!
 
   debug:
     verbosity: detailed

@@ -1,0 +1,52 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+
+- Development:
+    - Crewapparat:
+        href: https://crewapparat.test
+        icon: /icons/crewapparat.svg
+        description: Main application
+
+    - Tidsapparat:
+        href: https://tidsapparat.crewapparat.test
+        icon: /icons/tidsapparat.svg
+        description: Modify the timetable
+
+# Crewapparat widgets run in the browser (iframe) with the user's own
+# Crewapparat login, so Homepage never sees tokens or crew data. The origin
+# of this dashboard must be listed in app.embed_allowed_origins.
+- Crew:
+    - Organizer search:
+        icon: /icons/crewapparat.svg
+        widget:
+          type: iframe
+          name: crewapparat-organizer-search
+          src: https://crewapparat.test/embed/organizer-search
+          referrerPolicy: no-referrer
+          classes: h-60
+    - My shifts:
+        icon: /icons/crewapparat.svg
+        widget:
+          type: iframe
+          name: crewapparat-my-shifts
+          src: https://crewapparat.test/embed/my-shifts
+          referrerPolicy: no-referrer
+          classes: h-60
+          loadingStrategy: eager
+
+- Infrastructure:
+    - OpenObserve:
+        href: https://observe.crewapparat.test
+        icon: si-opentelemetry
+        description: Observability platform
+
+    - RedisInsight:
+        href: https://redis.crewapparat.test
+        icon: si-redis
+        description: Redis GUI
+
+    - Mailpit:
+        href: https://mail.crewapparat.test
+        icon: si-mailchimp
+        description: Email testing

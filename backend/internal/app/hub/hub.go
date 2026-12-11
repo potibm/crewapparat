@@ -187,6 +187,13 @@ func (s *Server) setupRouter() (*gin.Engine, error) {
 	)
 	s.registerCorsMiddleware(r)
 
+	embedOrigins, err := parseEmbedOrigins(s.cfg.App.EmbedAllowedOrigins)
+	if err != nil {
+		return nil, fmt.Errorf("app.embed_allowed_origins: %w", err)
+	}
+
+	r.Use(framePolicyMiddleware(embedOrigins))
+
 	r.Static("/media", "./data/media")
 	r.Static("/style", "./data/style")
 

@@ -118,11 +118,13 @@ func NewServeCmd() *cobra.Command {
 				admin.GET("/me/calendar", server.GetMyCalendar)
 				admin.POST("/me/calendar", server.CreateMyCalendar)
 				admin.DELETE("/me/calendar", server.DeleteMyCalendar)
+				admin.GET("/me/shifts", server.GetMyShifts)
 
 				// Organizers
 				admin.GET("/organizers", server.ListOrganizers)
 				admin.POST("/organizers", server.CreateOrganizer)
 				admin.POST("/organizers/import", server.ImportOrganizers)
+				admin.GET("/organizers/suggest", server.SuggestOrganizers)
 				admin.GET("/organizers/by-slug/:slug", server.GetOrganizerBySlug)
 				admin.GET("/organizers/:id", server.GetOrganizer)
 				admin.PUT("/organizers/:id", server.UpdateOrganizer)

@@ -225,10 +225,18 @@ func (r *organizerRepository) applyFilters(
 	filters repository.OrganizerListFilters,
 ) *gorm.DB {
 	if filters.Query != nil {
-		like := "%" + strings.TrimSpace(*filters.Query) + "%"
+		like := containsPattern(*filters.Query)
 		// The parentheses are required: without them a later AND binds
 		// tighter than the OR and the filter silently returns wrong rows.
-		query = query.Where("(handle LIKE ? OR realname LIKE ? OR email LIKE ?)", like, like, like)
+		query = query.Where(
+			"(handle LIKE ? ESCAPE '\\' OR realname LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\')",
+			like, like, like,
+		)
+	}
+
+	if filters.NameQuery != nil {
+		like := containsPattern(*filters.NameQuery)
+		query = query.Where("(handle LIKE ? ESCAPE '\\' OR realname LIKE ? ESCAPE '\\')", like, like)
 	}
 
 	if filters.ID != nil {
@@ -307,4 +315,14 @@ func backfillOrganizerSlugs(db *gorm.DB) error {
 // IsNotFound reports whether an error means the record does not exist.
 func IsNotFound(err error) bool {
 	return errors.Is(err, gorm.ErrRecordNotFound)
+}
+
+// likeEscaper escapes the LIKE wildcards in user input, so "%" and "_" match
+// themselves instead of any text. Use it with ESCAPE '\'.
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+
+// containsPattern turns user input into a LIKE pattern that matches it as a
+// literal substring.
+func containsPattern(input string) string {
+	return "%" + likeEscaper.Replace(strings.TrimSpace(input)) + "%"
 }

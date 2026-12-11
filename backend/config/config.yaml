@@ -1,5 +1,7 @@
 app:
   cors_allow_origins: https://crewapparat.test
+  # Origins that may show the /embed/* widgets in an iframe (gethomepage).
+  embed_allowed_origins: https://homepage.crewapparat.test
   db_filename: crewapparat
   frontend_url: "https://crewapparat.test"
   log_format: json

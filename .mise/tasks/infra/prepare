@@ -12,6 +12,9 @@ REQUIRED_DOMAINS=(
   "dex.$DOMAIN"
   "observe.$DOMAIN"
   "redis.$DOMAIN"
+  "mail.$DOMAIN"
+  "tidsapparat.$DOMAIN"
+  "homepage.$DOMAIN"
 )
 
 echo "==> 🚀 Starting local infrastructure setup..."
@@ -101,5 +104,14 @@ if [[ ! -f "$CERTS_DIR/cert.pem" || ! -f "$CERTS_DIR/key.pem" ]]; then
 else
   echo "==> ✅ Certificates already exist. Skipping generation."
 fi
+
+# ---------------------------------------------------------
+# 5. Export the mkcert root CA for containers
+# ---------------------------------------------------------
+# Containers that talk to https://*.crewapparat.test (e.g. Homepage -> Dex
+# over the OIDC issuer URL) need to trust the local CA.
+echo "==> 🔏 Exporting local root CA..."
+cp "$(mkcert -CAROOT)/rootCA.pem" "$CERTS_DIR/rootCA.pem"
+echo "==> ✅ Root CA exported to $CERTS_DIR/rootCA.pem"
 
 echo "==> 🎉 Setup complete!"

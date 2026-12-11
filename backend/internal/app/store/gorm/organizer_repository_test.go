@@ -333,3 +333,81 @@ func TestOrganizerRepository_UniqueOidcSub(t *testing.T) {
 	second := newOrganizerFixture(t, func(o *domain.Organizer) { o.OidcSub = &sub })
 	require.Error(t, repo.Create(ctx, second), "duplicate oidc_sub must fail")
 }
+
+// TestOrganizerRepository_NameQueryIgnoresEmail makes sure autocomplete cannot
+// be used to probe email addresses.
+func TestOrganizerRepository_NameQueryIgnoresEmail(t *testing.T) {
+	store := newTestStore(t)
+	repo := store.NewOrganizerRepository()
+	ctx := context.Background()
+
+	byName := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = "sunny"
+		o.Realname = "Real Sunny"
+		o.Email = "a@example.com"
+	})
+	require.NoError(t, repo.Create(ctx, byName))
+
+	byEmail := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = "other"
+		o.Realname = "Other"
+		o.Email = "sunny@example.com"
+	})
+	require.NoError(t, repo.Create(ctx, byEmail))
+
+	list, _, err := repo.List(ctx,
+		repository.OrganizerListParams{Limit: 10, Sort: "handle", Order: "ASC"},
+		repository.OrganizerListFilters{NameQuery: ptrOf("sunny")})
+	require.NoError(t, err)
+	require.Len(t, list, 1)
+	require.Equal(t, byName.ID, list[0].ID)
+}
+
+// TestOrganizerRepository_QueriesTreatWildcardsLiterally makes sure "%" and
+// "_" in a search cannot be used to list arbitrary organizers.
+func TestOrganizerRepository_QueriesTreatWildcardsLiterally(t *testing.T) {
+	store := newTestStore(t)
+	repo := store.NewOrganizerRepository()
+	ctx := context.Background()
+
+	plain := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = "plain"
+		o.Realname = "Plain Person"
+	})
+	require.NoError(t, repo.Create(ctx, plain))
+
+	special := newOrganizerFixture(t, func(o *domain.Organizer) {
+		o.Handle = `odd_50%\x`
+		o.Realname = "Odd One"
+	})
+	require.NoError(t, repo.Create(ctx, special))
+
+	params := repository.OrganizerListParams{Limit: 10, Sort: "handle", Order: "ASC"}
+
+	for _, tc := range []struct {
+		query string
+		want  []uuid.UUID
+	}{
+		{"%%", nil},
+		{"__", nil},
+		{`\`, []uuid.UUID{special.ID}},
+		{"d_5", []uuid.UUID{special.ID}},
+		{"50%", []uuid.UUID{special.ID}},
+		{"lain", []uuid.UUID{plain.ID}},
+	} {
+		for name, filters := range map[string]repository.OrganizerListFilters{
+			"name":  {NameQuery: ptrOf(tc.query)},
+			"query": {Query: ptrOf(tc.query)},
+		} {
+			list, _, err := repo.List(ctx, params, filters)
+			require.NoError(t, err, "%s %q", name, tc.query)
+
+			got := make([]uuid.UUID, 0, len(list))
+			for _, o := range list {
+				got = append(got, o.ID)
+			}
+
+			require.ElementsMatch(t, tc.want, got, "%s %q", name, tc.query)
+		}
+	}
+}
