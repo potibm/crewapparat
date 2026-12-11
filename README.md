@@ -74,7 +74,7 @@ Once the stack is running, you can access the applications via:
 | Service           | URL                              | Credentials                               |
 | ----------------- | -------------------------------- | ----------------------------------------- |
 | Crewapparat Admin | https://crewapparat.test         | via Dex: `admin@example.com` / `password` |
-| OpenObserve       | https://observe.crewapparat.test | `admin@example.com` / `password123`       |
+| OpenObserve       | https://observe.crewapparat.test | `admin@example.com` / `Password123!`      |
 | RedisInsight      | https://redis.crewapparat.test   | —                                         |
 | Dex               | https://dex.crewapparat.test     | —                                         |
 
