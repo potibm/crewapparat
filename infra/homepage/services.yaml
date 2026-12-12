@@ -15,7 +15,10 @@
 
 # Crewapparat widgets run in the browser (iframe) with the user's own
 # Crewapparat login, so Homepage never sees tokens or crew data. The origin
-# of this dashboard must be listed in app.embed_allowed_origins.
+# of this dashboard must be listed in app.embed_allowed_origins. Copy
+# custom.js into Homepage's config folder so the widgets follow its light/dark
+# theme; without it they follow the system setting. Append ?theme=dark or
+# ?theme=light to a widget src to fix its theme instead.
 - Crew:
     - Organizer search:
         icon: /icons/crewapparat.svg
