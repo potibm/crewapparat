@@ -7,8 +7,8 @@ require (
 	github.com/arran4/golang-ical v0.3.8
 	github.com/aws/aws-sdk-go-v2/service/sesv2 v1.80.3
 	github.com/brianvoe/gofakeit/v7 v7.18.11
-	github.com/getsentry/sentry-go v0.50.0
-	github.com/getsentry/sentry-go/gin v0.50.0
+	github.com/getsentry/sentry-go v0.50.1
+	github.com/getsentry/sentry-go/gin v0.50.1
 	github.com/gin-contrib/cors v1.7.11
 	github.com/gin-contrib/static v1.1.10
 	github.com/gin-gonic/gin v1.12.0
